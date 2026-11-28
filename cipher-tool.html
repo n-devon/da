@@ -1,0 +1,3148 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Cipher Analysis Workbench — DD Assignment 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --sage-border: color-mix(in srgb, var(--tertiary) 36%, transparent);
+      --cyan-border: color-mix(in srgb, var(--primary) 36%, transparent);
+      --amber-border: color-mix(in srgb, var(--data-3) 40%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 42%, transparent);
+      --primary-hover: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+      --surface-hover: color-mix(in srgb, var(--surface-container-high) 85%, var(--primary));
+
+      /* Shared semantic & focus tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .page-header {
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .page-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .page-lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      font-size: var(--body-size);
+    }
+
+    /* Panels & Typography */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .subhead {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .helper-text {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Controls, Inputs, Buttons */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .input-box,
+    .select-box,
+    .textarea-box {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .input-box,
+    .select-box {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .select-box {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .input-mono {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+    }
+    .textarea-box {
+      min-height: 210px;
+      padding: var(--space-md);
+      resize: vertical;
+      line-height: 1.55;
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+    }
+    .input-box:hover,
+    .select-box:hover,
+    .textarea-box:hover {
+      background: var(--surface-container-low);
+    }
+    .input-box.is-error,
+    .select-box.is-error,
+    .textarea-box.is-error {
+      box-shadow: 0 0 0 2px var(--error);
+    }
+
+    .field-error {
+      min-height: 1.2em;
+      font-size: 0.8125rem;
+      color: var(--error);
+    }
+
+    /* Segmented switches & Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 0;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--cyan-border);
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: transparent;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-ghost {
+      background: transparent;
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .btn-danger-armed {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .chip-sage {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sage-border);
+    }
+    .chip-cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border: 1px solid var(--cyan-border);
+    }
+    .chip-amber {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border: 1px solid var(--amber-border);
+    }
+    .chip-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid var(--error-border);
+    }
+    .chip-neutral {
+      background: var(--background);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+    }
+
+    /* Banners / Alerts */
+    .banner {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.9rem;
+    }
+    .banner-error {
+      background: var(--error-tint);
+      border: 1px solid var(--error-border);
+      color: var(--on-surface);
+    }
+    .banner-error strong { color: var(--error); }
+    .banner-info {
+      background: var(--cyan-tint);
+      border: 1px solid var(--cyan-border);
+      color: var(--on-surface);
+    }
+    .banner-sage {
+      background: var(--sage-tint);
+      border: 1px solid var(--sage-border);
+      color: var(--on-surface);
+    }
+
+    /* Side-by-side workspace */
+    .compare-wrapper {
+      container-type: inline-size;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    @container (max-width: 720px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .io-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .io-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .output-well {
+      min-height: 210px;
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-y: auto;
+      max-height: 360px;
+    }
+    .output-well.is-empty {
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+    }
+
+    /* Checkboxes & Range */
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-size: 0.9rem;
+    }
+    .checkbox-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .range-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* File Dropzone */
+    .dropzone {
+      border: 1px dashed var(--outline);
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .dropzone.is-dragover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Metric Tiles */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: 1.45rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* CSV Table */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    tbody tr:hover {
+      background: var(--surface-container-low);
+    }
+    tbody tr.is-inspected {
+      background: var(--cyan-tint);
+    }
+    .cell-mono {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .cell-snippet {
+      max-width: 300px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Chart Container */
+    .chart-box {
+      position: relative;
+      min-height: 360px;
+      width: 100%;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-before { background: var(--data-1); }
+    .swatch-after { background: var(--data-2); }
+    .swatch-ref { background: var(--data-3); }
+
+    /* Reference Details */
+    .ref-details {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .ref-details summary {
+      cursor: pointer;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    .ref-details summary::-webkit-details-marker { display: none; }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .ref-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    code.inline-code {
+      font-family: var(--font-label);
+      font-size: 0.825rem;
+      background: var(--surface-container);
+      padding: 0 var(--space-xs);
+      border-radius: var(--rounded);
+      color: var(--primary);
+    }
+
+    /* Hidden utility */
+    .is-hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .span-3, .span-4, .span-5, .span-6, .span-8 {
+        grid-column: span 12;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .control-grid {
+        grid-template-columns: 1fr;
+      }
+      .span-3, .span-4, .span-5, .span-6, .span-8, .span-12 {
+        grid-column: span 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Header -->
+    <header class="page-header">
+      <h1 class="page-title">Cipher Analysis Workbench</h1>
+      <p class="page-lede">Encrypt, decrypt, and inspect communication logs across Vigenère, AES-256-GCM, and Caesar ciphers with DD1/DD2 tag parsing, batch CSV preservation, and A–Z frequency analysis.</p>
+    </header>
+
+    <!-- Primary Controls & Cipher Settings -->
+    <section class="panel" aria-labelledby="config-heading">
+      <div class="panel-header">
+        <div>
+          <span class="data-label">Step 1 · Transformation Settings</span>
+          <h2 class="section-title" id="config-heading">Cipher, Action &amp; Key Configuration</h2>
+        </div>
+        <div class="btn-row">
+          <div class="segmented" role="group" aria-label="Workspace mode">
+            <button type="button" class="seg-btn" id="mode-direct-btn" aria-pressed="true" onclick="setWorkspaceMode('direct')">
+              <i data-lucide="file-text" width="16" height="16" aria-hidden="true"></i>
+              Direct Text / TXT
+            </button>
+            <button type="button" class="seg-btn" id="mode-csv-btn" aria-pressed="false" onclick="setWorkspaceMode('csv')">
+              <i data-lucide="table" width="16" height="16" aria-hidden="true"></i>
+              CSV Batch Logs
+            </button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="loadNeutralSample()">
+            <i data-lucide="flask-conical" width="16" height="16" aria-hidden="true"></i>
+            Load Neutral Sample
+          </button>
+        </div>
+      </div>
+
+      <div class="control-grid">
+        <div class="field span-4">
+          <label for="cipher-select">Cipher Algorithm</label>
+          <select id="cipher-select" class="select-box" onchange="handleCipherChange()">
+            <option value="vigenere">Vigenère Cipher (DD1)</option>
+            <option value="aes">AES-256-GCM (DD2)</option>
+            <option value="caesar">Caesar Shift Cipher</option>
+          </select>
+        </div>
+
+        <div class="field span-4">
+          <span class="data-label">Transformation Action</span>
+          <div class="segmented" role="group" aria-label="Cipher action">
+            <button type="button" class="seg-btn" id="action-encrypt-btn" aria-pressed="true" onclick="setAction('encrypt')">
+              <i data-lucide="lock" width="16" height="16" aria-hidden="true"></i>
+              Encrypt
+            </button>
+            <button type="button" class="seg-btn" id="action-decrypt-btn" aria-pressed="false" onclick="setAction('decrypt')">
+              <i data-lucide="unlock" width="16" height="16" aria-hidden="true"></i>
+              Decrypt
+            </button>
+          </div>
+        </div>
+
+        <div class="field span-4">
+          <label for="run-transform-btn">Execute Transformation</label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="run-transform-btn" onclick="executeCurrentMode()">
+              <i data-lucide="play" width="16" height="16" aria-hidden="true"></i>
+              <span id="run-btn-label">Encrypt Direct Text</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vigenère Settings -->
+        <div class="span-12 control-grid" id="settings-vigenere">
+          <div class="field span-6">
+            <label for="vigenere-key">Vigenère Keyword (A–Z letters only)</label>
+            <input type="text" id="vigenere-key" class="input-box input-mono" placeholder="Enter alphabetic keyword…" oninput="handleKeyInput()" autocomplete="off" spellcheck="false">
+            <span class="field-error" id="vigenere-key-error" role="alert"></span>
+          </div>
+          <div class="field span-6">
+            <span class="data-label">DD1 Prefix Handling</span>
+            <label class="checkbox-label">
+              <input type="checkbox" id="dd1-prefix-toggle" checked onchange="handleOptionChange()">
+              <span>Attach <code class="inline-code">DD1:</code> prefix on encrypt / strip &amp; validate <code class="inline-code">DD1:</code> on decrypt</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- AES-256-GCM Settings -->
+        <div class="span-12 control-grid is-hidden" id="settings-aes">
+          <div class="field span-3">
+            <label for="aes-key-format">AES Key Input Format</label>
+            <select id="aes-key-format" class="select-box" onchange="handleOptionChange()">
+              <option value="hex">64-Char Hex (256-bit)</option>
+              <option value="passphrase">Passphrase (SHA-256)</option>
+            </select>
+          </div>
+          <div class="field span-5">
+            <label for="aes-key" id="aes-key-label">256-Bit Hex Key (64 hex characters)</label>
+            <input type="text" id="aes-key" class="input-box input-mono" placeholder="64 hexadecimal characters (0–9, a–f)…" oninput="handleKeyInput()" autocomplete="off" spellcheck="false">
+            <span class="field-error" id="aes-key-error" role="alert"></span>
+          </div>
+          <div class="field span-4">
+            <label for="aes-dd2-format">DD2 Output Serialisation</label>
+            <select id="aes-dd2-format" class="select-box" onchange="handleOptionChange()">
+              <option value="b64_colon">DD2:&lt;iv_base64&gt;:&lt;cipher_base64&gt;</option>
+              <option value="b64_combined">DD2:&lt;iv+cipher_base64&gt;</option>
+              <option value="hex_colon">DD2:&lt;iv_hex&gt;:&lt;cipher_hex&gt;</option>
+            </select>
+          </div>
+          <div class="span-12 btn-row" style="justify-content: space-between;">
+            <label class="checkbox-label">
+              <input type="checkbox" id="dd2-prefix-toggle" checked onchange="handleOptionChange()">
+              <span>Attach <code class="inline-code">DD2:</code> prefix on encrypt / expect <code class="inline-code">DD2:</code> tag on decrypt</span>
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="generateRandomAesKey()">
+              <i data-lucide="key-round" width="16" height="16" aria-hidden="true"></i>
+              Generate Random 256-Bit Hex Key
+            </button>
+          </div>
+        </div>
+
+        <!-- Caesar Settings -->
+        <div class="span-12 control-grid is-hidden" id="settings-caesar">
+          <div class="field span-6">
+            <label for="caesar-shift-slider">Caesar Shift Offset (1–25)</label>
+            <div class="range-pair">
+              <input type="range" id="caesar-shift-slider" min="1" max="25" value="3" oninput="syncShiftFromSlider(this.value)">
+              <input type="number" id="caesar-shift-number" class="input-box input-mono" min="-25" max="25" step="1" value="3" oninput="syncShiftFromNumber(this.value)" aria-label="Caesar shift numeric value">
+            </div>
+            <span class="field-error" id="caesar-key-error" role="alert"></span>
+          </div>
+          <div class="field span-6">
+            <span class="data-label">Shift Behaviour</span>
+            <p class="helper-text">Rotates A–Z letters while preserving case, digits, whitespace, and punctuation. Decryption reverses the shift automatically.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Mode A: Direct Text & TXT -->
+    <section class="panel" id="workspace-direct" aria-labelledby="direct-heading">
+      <div class="panel-header">
+        <div>
+          <span class="data-label">Step 2 · Side-by-Side Inspection</span>
+          <h2 class="section-title" id="direct-heading">Direct Text &amp; TXT Transformation</h2>
+        </div>
+        <div class="btn-row">
+          <label for="quick-file-upload" class="btn btn-ghost btn-sm" style="cursor: pointer;">
+            <i data-lucide="upload" width="16" height="16" aria-hidden="true"></i>
+            Upload .TXT or .CSV
+          </label>
+          <input type="file" id="quick-file-upload" class="file-input-hidden" accept=".txt,.csv,text/plain,text/csv" onchange="handleFileSelect(this.files)">
+          <button type="button" class="btn btn-ghost btn-sm" id="clear-direct-btn" onclick="clearDirectWorkspace(this)">
+            <i data-lucide="trash-2" width="16" height="16" aria-hidden="true"></i>
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Diagnostic error / info banner -->
+      <div class="banner banner-error is-hidden" id="direct-error-banner" role="alert">
+        <i data-lucide="alert-triangle" width="18" height="18" aria-hidden="true" style="flex-shrink:0; margin-top:2px;"></i>
+        <div id="direct-error-text"></div>
+      </div>
+
+      <!-- Side-by-Side I/O -->
+      <div class="compare-wrapper">
+        <div class="compare-grid">
+          <!-- Original Input -->
+          <div class="io-card">
+            <div class="io-head">
+              <div class="btn-row">
+                <span class="data-label">Original Input</span>
+                <span class="status-chip chip-neutral" id="detected-tag-chip">Plaintext</span>
+              </div>
+              <span class="data-label" id="direct-input-stats">0 chars · 0 letters</span>
+            </div>
+            <div class="field">
+              <label for="direct-input">Type, paste, or load message text</label>
+              <textarea id="direct-input" class="textarea-box" placeholder="Enter plaintext to encrypt, or paste DD1:/DD2: ciphertext to decrypt…" oninput="handleDirectTextInput()"></textarea>
+            </div>
+            <div class="btn-row" style="justify-content: space-between;">
+              <span class="helper-text" id="loaded-txt-name">Direct text entry</span>
+              <button type="button" class="btn btn-ghost btn-sm is-hidden" id="match-detected-btn" onclick="switchToDetectedTag()">
+                <i data-lucide="wand-2" width="16" height="16" aria-hidden="true"></i>
+                <span id="match-detected-label">Use Detected Cipher</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Transformed Output -->
+          <div class="io-card">
+            <div class="io-head">
+              <div class="btn-row">
+                <span class="data-label">Transformed Result</span>
+                <span class="status-chip chip-neutral" id="direct-status-chip">Awaiting input</span>
+              </div>
+              <span class="data-label" id="direct-output-stats">0 chars · 0 letters</span>
+            </div>
+            <div class="field">
+              <span class="data-label">Result preview</span>
+              <div id="direct-output-well" class="well output-well is-empty" tabindex="0" aria-live="polite" aria-label="Transformed result preview">Enter text and provide a valid key to see the transformed output here.</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost btn-sm" id="copy-direct-btn" onclick="copyDirectOutput()" disabled>
+                <i data-lucide="copy" width="16" height="16" aria-hidden="true"></i>
+                Copy Result
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="swap-direct-btn" onclick="swapOutputToInput()" disabled>
+                <i data-lucide="arrow-left-right" width="16" height="16" aria-hidden="true"></i>
+                Move Result to Input
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="download-txt-btn" onclick="downloadDirectTxt()" disabled>
+                <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+                Download .TXT
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Mode B: CSV Batch Processing -->
+    <section class="panel is-hidden" id="workspace-csv" aria-labelledby="csv-heading">
+      <div class="panel-header">
+        <div>
+          <span class="data-label">Step 2 · Structured Log Processing</span>
+          <h2 class="section-title" id="csv-heading">CSV Communication Logs Batch Processor</h2>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="clear-csv-btn" onclick="clearCsvWorkspace(this)" disabled>
+            <i data-lucide="trash-2" width="16" height="16" aria-hidden="true"></i>
+            Clear CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Dropzone -->
+      <div class="dropzone" id="csv-dropzone">
+        <div style="display:flex; flex-direction:column; gap:var(--space-xs);">
+          <strong style="font-family:var(--font-headline);">Upload Communication_Logs.csv (or any .csv / .txt file)</strong>
+          <span class="helper-text">Original records, column structure, and MessageIDs are preserved verbatim. Processed outputs and status flags are added as separate columns.</span>
+        </div>
+        <div class="btn-row">
+          <label for="csv-file-input" class="btn btn-primary" style="cursor:pointer;">
+            <i data-lucide="file-spreadsheet" width="16" height="16" aria-hidden="true"></i>
+            Choose CSV File
+          </label>
+          <input type="file" id="csv-file-input" class="file-input-hidden" accept=".csv,.txt,text/csv,text/plain" onchange="handleFileSelect(this.files)">
+        </div>
+      </div>
+
+      <!-- CSV Empty State Notice -->
+      <div class="banner banner-info" id="csv-empty-notice">
+        <i data-lucide="info" width="18" height="18" aria-hidden="true" style="flex-shrink:0; margin-top:2px;"></i>
+        <div>No CSV dataset loaded yet. Drop or select a CSV file above to map your message column, select rows, and batch-process encrypted or plaintext communication logs.</div>
+      </div>
+
+      <!-- CSV Loaded Controls & Table -->
+      <div id="csv-loaded-area" class="is-hidden" style="display:flex; flex-direction:column; gap:var(--space-md);">
+        <!-- Summary Metrics -->
+        <div class="metric-grid">
+          <div class="metric-tile">
+            <span class="data-label">Dataset File</span>
+            <span class="metric-value" id="csv-filename-val" style="font-size:1.1rem; word-break:break-all;">—</span>
+            <span class="metric-delta" id="csv-dimensions-val">0 rows · 0 columns</span>
+          </div>
+          <div class="metric-tile">
+            <span class="data-label">Selected Rows</span>
+            <span class="metric-value" id="csv-selected-count">0</span>
+            <span class="metric-delta">Ready for transformation</span>
+          </div>
+          <div class="metric-tile">
+            <span class="data-label">Succeeded</span>
+            <span class="metric-value" id="csv-ok-count" style="color:var(--tertiary);">0</span>
+            <span class="metric-delta">Verified output rows</span>
+          </div>
+          <div class="metric-tile">
+            <span class="data-label">Errors / Warnings</span>
+            <span class="metric-value" id="csv-err-count" style="color:var(--error);">0</span>
+            <span class="metric-delta">Format, key, or auth issues</span>
+          </div>
+        </div>
+
+        <!-- Column Mapping & Filter Controls -->
+        <div class="control-grid">
+          <div class="field span-4">
+            <label for="csv-msg-col">Message Column to Process</label>
+            <select id="csv-msg-col" class="select-box" onchange="handleCsvColumnChange()"></select>
+          </div>
+          <div class="field span-4">
+            <label for="csv-id-col">ID / MessageID Column (Preserved)</label>
+            <select id="csv-id-col" class="select-box" onchange="handleCsvColumnChange()"></select>
+          </div>
+          <div class="field span-4">
+            <label for="csv-filter-input">Filter Rows (ID, text, tag, or status)</label>
+            <input type="text" id="csv-filter-input" class="input-box" placeholder="Search rows or filter e.g. DD1:, DD2:, Error…" oninput="renderCsvTable()">
+          </div>
+        </div>
+
+        <!-- Row Selection & Export Bar -->
+        <div class="btn-row" style="justify-content: space-between; border-top:var(--hairline); border-bottom:var(--hairline); padding:var(--space-sm) 0;">
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="selectAllCsvRows(true)">Select Visible</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="selectAllCsvRows(false)">Deselect All</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="processCsvBatch()">
+              <i data-lucide="play" width="16" height="16" aria-hidden="true"></i>
+              Process Selected Rows
+            </button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="copy-csv-results-btn" onclick="copyCsvResults()" disabled>
+              <i data-lucide="copy" width="16" height="16" aria-hidden="true"></i>
+              Copy Results
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="download-csv-btn" onclick="downloadProcessedCsv()" disabled>
+              <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+              Export Processed .CSV
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="download-csv-txt-btn" onclick="downloadCsvSummaryTxt()" disabled>
+              <i data-lucide="file-down" width="16" height="16" aria-hidden="true"></i>
+              Export .TXT
+            </button>
+          </div>
+        </div>
+
+        <!-- Batch Error Banner -->
+        <div class="banner banner-error is-hidden" id="csv-error-banner" role="alert">
+          <i data-lucide="alert-triangle" width="18" height="18" aria-hidden="true" style="flex-shrink:0; margin-top:2px;"></i>
+          <div id="csv-error-text"></div>
+        </div>
+
+        <!-- Side-by-side Row Inspector (Adjacent to Table) -->
+        <div class="io-card is-hidden" id="csv-inspector-card">
+          <div class="io-head">
+            <div class="btn-row">
+              <span class="data-label">Side-by-Side Row Inspector</span>
+              <span class="status-chip chip-cyan" id="inspector-id-chip">Row —</span>
+              <span class="status-chip chip-neutral" id="inspector-status-chip">Pending</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="closeRowInspector()">Close Inspector</button>
+          </div>
+          <div id="inspector-meta" class="helper-text"></div>
+          <div class="compare-wrapper">
+            <div class="compare-grid">
+              <div class="field">
+                <span class="data-label">Original Record Message</span>
+                <div class="well output-well" id="inspector-original" style="min-height:110px; max-height:220px;"></div>
+              </div>
+              <div class="field">
+                <span class="data-label">Processed Result</span>
+                <div class="well output-well" id="inspector-result" style="min-height:110px; max-height:220px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CSV Table -->
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:48px;">Select</th>
+                <th style="width:64px;">Row</th>
+                <th>Record ID</th>
+                <th>Original Message</th>
+                <th>Processed Result</th>
+                <th>Status</th>
+                <th style="width:90px;">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="csv-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frequency Distribution Chart (T6) -->
+    <section class="panel" aria-labelledby="freq-heading">
+      <div class="panel-header">
+        <div>
+          <span class="data-label">Step 3 · Cryptographic Frequency Analysis</span>
+          <h2 class="section-title" id="freq-heading">A–Z Letter Percentage Comparison</h2>
+          <p class="helper-text" id="freq-subtitle">Comparing A–Z letter percentages before and after Vigenère transformation.</p>
+        </div>
+        <div class="btn-row">
+          <div class="field is-hidden" id="freq-csv-scope-wrap" style="min-width:220px;">
+            <label for="freq-csv-scope">Chart Dataset Scope</label>
+            <select id="freq-csv-scope" class="select-box" onchange="updateFrequencyChart()">
+              <option value="corpus">All Processed CSV Rows</option>
+              <option value="inspected">Inspected / First Selected Row</option>
+            </select>
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="english-ref-toggle" onchange="updateFrequencyChart()">
+            <span>Overlay Standard English (%)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Frequency Summary KPIs -->
+      <div class="metric-grid">
+        <div class="metric-tile">
+          <span class="data-label">A–Z Letters Analysed</span>
+          <span class="metric-value" id="freq-letter-count">0</span>
+          <span class="metric-delta" id="freq-source-badge">Waiting for text</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">Index of Coincidence (Before → After)</span>
+          <span class="metric-value" id="freq-ioc-val">— → —</span>
+          <span class="metric-delta">English prose ≈ 0.067 · Polyalphabetic flat ≈ 0.038</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">Peak Letter Share (Before → After)</span>
+          <span class="metric-value" id="freq-peak-val">— → —</span>
+          <span class="metric-delta" id="freq-spread-val">Vigenère disperses single-letter peaks</span>
+        </div>
+      </div>
+
+      <!-- Chart Legend -->
+      <div class="chart-legend" aria-label="Chart series legend">
+        <span class="legend-item"><span class="legend-swatch swatch-before" aria-hidden="true"></span>Before (Original A–Z %)</span>
+        <span class="legend-item"><span class="legend-swatch swatch-after" aria-hidden="true"></span>After (<span id="legend-after-cipher">Vigenère</span> A–Z %)</span>
+        <span class="legend-item is-hidden" id="legend-ref-item"><span class="legend-swatch swatch-ref" aria-hidden="true"></span>Standard English Baseline (%)</span>
+      </div>
+
+      <!-- Explicit min-height container for Chart.js -->
+      <div class="chart-box">
+        <canvas id="freq-chart" aria-label="Bar chart comparing A to Z letter percentages before and after cipher transformation" role="img"></canvas>
+      </div>
+    </section>
+
+    <!-- Collapsible Reference Guide -->
+    <details class="ref-details">
+      <summary>
+        <span>DD1 / DD2 Format &amp; Cipher Reference Guide</span>
+        <span class="data-label">Expand Details</span>
+      </summary>
+      <div class="ref-grid">
+        <article class="ref-card">
+          <span class="data-label">Vigenère Cipher · DD1 Format</span>
+          <h3 class="subhead">Polyalphabetic Substitution</h3>
+          <p class="helper-text">Shifts each A–Z letter by the corresponding letter of a repeating keyword (<code class="inline-code">C = (P + K) mod 26</code>). Non-letters remain unchanged and do not advance the keyword index. Because different positions use different shifts, tall English peaks like <em>E</em> and <em>T</em> flatten across the 26-letter distribution.</p>
+          <p class="helper-text"><strong>Tag format:</strong> <code class="inline-code">DD1:&lt;ciphertext&gt;</code></p>
+        </article>
+        <article class="ref-card">
+          <span class="data-label">AES-256-GCM · DD2 Format</span>
+          <h3 class="subhead">Authenticated Stream-Block Cipher</h3>
+          <p class="helper-text">Uses a 256-bit key (64 hex chars or SHA-256 derived passphrase) with a fresh 96-bit (12-byte) random IV per message and a 128-bit Galois/Counter Mode authentication tag via Web Crypto API. Any wrong key or bit modification triggers an authentication failure.</p>
+          <p class="helper-text"><strong>Supported tag formats:</strong> <code class="inline-code">DD2:&lt;iv_b64&gt;:&lt;ct_b64&gt;</code>, <code class="inline-code">DD2:&lt;iv+ct_b64&gt;</code>, or <code class="inline-code">DD2:&lt;iv_hex&gt;:&lt;ct_hex&gt;</code>.</p>
+        </article>
+        <article class="ref-card">
+          <span class="data-label">Caesar Cipher · Monoalphabetic</span>
+          <h3 class="subhead">Fixed Alphabet Shift</h3>
+          <p class="helper-text">Rotates every A–Z letter by a constant integer offset (<code class="inline-code">1–25</code>). Unlike Vigenère, a Caesar shift preserves the exact shape and Index of Coincidence of the frequency bar chart—each letter bar simply slides sideways by the shift amount.</p>
+          <p class="helper-text"><strong>Validation:</strong> Requires an integer shift between −25 and 25.</p>
+        </article>
+      </div>
+    </details>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* ============================================================
+       Cipher Analysis Workbench — Core State & Defensive Helpers
+       ============================================================ */
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const ENGLISH_FREQ = [
+      8.17, 1.49, 2.78, 4.25, 12.70, 2.23, 2.02, 6.09, 6.97, 0.15,
+      0.77, 4.03, 2.41, 6.75, 7.51, 1.93, 0.10, 5.99, 6.33, 9.06,
+      2.76, 0.98, 2.36, 0.15, 1.97, 0.07
+    ];
+
+    const appState = {
+      workspaceMode: 'direct', // 'direct' | 'csv'
+      cipher: 'vigenere',      // 'vigenere' | 'aes' | 'caesar'
+      action: 'encrypt',       // 'encrypt' | 'decrypt'
+      vigenereKey: '',
+      dd1Prefix: true,
+      aesKeyFormat: 'hex',     // 'hex' | 'passphrase'
+      aesKey: '',
+      aesDd2Format: 'b64_colon',
+      dd2Prefix: true,
+      caesarShift: 3,
+      directInput: '',
+      directOutput: '',
+      directFilename: '',
+      directLastValidForChart: { before: '', after: '', cipher: 'vigenere' },
+      showEnglishRef: false,
+      csv: {
+        filename: '',
+        headers: [],
+        rows: [],           // Array of objects: { rowIndex, originalObj, originalArray, selected, result, status, note, cipherUsed, actionUsed }
+        msgCol: '',
+        idCol: '',
+        inspectedRowIndex: -1,
+        chartScope: 'corpus'
+      }
+    };
+
+    let freqChartInstance = null;
+    let asyncRunCounter = 0;
+
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function getThemeToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* ============================================================
+       State Persistence via notebookAppApi
+       ============================================================ */
+    async function persistAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        const safeText = appState.directInput.length <= 24000 ? appState.directInput : appState.directInput.slice(0, 24000);
+        await window.notebookAppApi.setAppState({
+          workspaceMode: appState.workspaceMode,
+          cipher: appState.cipher,
+          action: appState.action,
+          dd1Prefix: appState.dd1Prefix,
+          aesKeyFormat: appState.aesKeyFormat,
+          aesDd2Format: appState.aesDd2Format,
+          dd2Prefix: appState.dd2Prefix,
+          caesarShift: appState.caesarShift,
+          directInput: safeText,
+          showEnglishRef: appState.showEnglishRef
+        });
+      } catch (_err) {
+        // Ignore non-fatal persistence errors
+      }
+    }
+
+    function applyRestoredState(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      if (saved.workspaceMode === 'direct' || saved.workspaceMode === 'csv') appState.workspaceMode = saved.workspaceMode;
+      if (saved.cipher === 'vigenere' || saved.cipher === 'aes' || saved.cipher === 'caesar') appState.cipher = saved.cipher;
+      if (saved.action === 'encrypt' || saved.action === 'decrypt') appState.action = saved.action;
+      if (typeof saved.dd1Prefix === 'boolean') appState.dd1Prefix = saved.dd1Prefix;
+      if (saved.aesKeyFormat === 'hex' || saved.aesKeyFormat === 'passphrase') appState.aesKeyFormat = saved.aesKeyFormat;
+      if (saved.aesDd2Format === 'b64_colon' || saved.aesDd2Format === 'b64_combined' || saved.aesDd2Format === 'hex_colon') {
+        appState.aesDd2Format = saved.aesDd2Format;
+      }
+      if (typeof saved.dd2Prefix === 'boolean') appState.dd2Prefix = saved.dd2Prefix;
+      if (typeof saved.caesarShift === 'number' && Number.isInteger(saved.caesarShift)) appState.caesarShift = saved.caesarShift;
+      if (typeof saved.directInput === 'string') appState.directInput = saved.directInput;
+      if (typeof saved.showEnglishRef === 'boolean') appState.showEnglishRef = saved.showEnglishRef;
+    }
+
+    function syncDomFromState() {
+      const cipherSel = byId('cipher-select');
+      if (cipherSel) cipherSel.value = appState.cipher;
+
+      const dd1Chk = byId('dd1-prefix-toggle');
+      if (dd1Chk) dd1Chk.checked = appState.dd1Prefix;
+
+      const aesFmt = byId('aes-key-format');
+      if (aesFmt) aesFmt.value = appState.aesKeyFormat;
+
+      const dd2Fmt = byId('aes-dd2-format');
+      if (dd2Fmt) dd2Fmt.value = appState.aesDd2Format;
+
+      const dd2Chk = byId('dd2-prefix-toggle');
+      if (dd2Chk) dd2Chk.checked = appState.dd2Prefix;
+
+      const slider = byId('caesar-shift-slider');
+      const num = byId('caesar-shift-number');
+      if (slider) slider.value = String(Math.min(25, Math.max(1, Math.abs(appState.caesarShift) || 3)));
+      if (num) num.value = String(appState.caesarShift);
+
+      const directEl = byId('direct-input');
+      if (directEl) directEl.value = appState.directInput;
+
+      const refChk = byId('english-ref-toggle');
+      if (refChk) refChk.checked = appState.showEnglishRef;
+
+      updateModeUI();
+      updateActionUI();
+      updateCipherSettingsUI();
+      updateAesKeyLabel();
+      updateDirectInputMeta();
+    }
+
+    /* ============================================================
+       UI Mode, Cipher & Action Switchers (Hoisted functions)
+       ============================================================ */
+    function setWorkspaceMode(mode) {
+      appState.workspaceMode = mode;
+      updateModeUI();
+      updateFrequencyChart();
+      persistAppState();
+    }
+
+    function updateModeUI() {
+      const isDirect = appState.workspaceMode === 'direct';
+      const directBtn = byId('mode-direct-btn');
+      const csvBtn = byId('mode-csv-btn');
+      const directSec = byId('workspace-direct');
+      const csvSec = byId('workspace-csv');
+      const scopeWrap = byId('freq-csv-scope-wrap');
+
+      if (directBtn) directBtn.setAttribute('aria-pressed', isDirect ? 'true' : 'false');
+      if (csvBtn) csvBtn.setAttribute('aria-pressed', isDirect ? 'false' : 'true');
+      if (directSec) directSec.classList.toggle('is-hidden', !isDirect);
+      if (csvSec) csvSec.classList.toggle('is-hidden', isDirect);
+      if (scopeWrap) scopeWrap.classList.toggle('is-hidden', isDirect || appState.csv.rows.length === 0);
+
+      updateRunButtonLabel();
+    }
+
+    function setAction(action) {
+      appState.action = action;
+      updateActionUI();
+      if (appState.workspaceMode === 'direct') {
+        executeDirectTransform();
+      }
+      persistAppState();
+    }
+
+    function updateActionUI() {
+      const isEnc = appState.action === 'encrypt';
+      const encBtn = byId('action-encrypt-btn');
+      const decBtn = byId('action-decrypt-btn');
+      if (encBtn) encBtn.setAttribute('aria-pressed', isEnc ? 'true' : 'false');
+      if (decBtn) decBtn.setAttribute('aria-pressed', isEnc ? 'false' : 'true');
+      updateRunButtonLabel();
+    }
+
+    function updateRunButtonLabel() {
+      const labelEl = byId('run-btn-label');
+      if (!labelEl) return;
+      const actWord = appState.action === 'encrypt' ? 'Encrypt' : 'Decrypt';
+      labelEl.textContent = appState.workspaceMode === 'csv' ? `${actWord} Selected CSV Rows` : `${actWord} Direct Text`;
+    }
+
+    function handleCipherChange() {
+      const sel = byId('cipher-select');
+      if (!sel) return;
+      appState.cipher = sel.value;
+      updateCipherSettingsUI();
+      if (appState.workspaceMode === 'direct') {
+        executeDirectTransform();
+      }
+      updateFrequencyChart();
+      persistAppState();
+    }
+
+    function updateCipherSettingsUI() {
+      const vig = byId('settings-vigenere');
+      const aes = byId('settings-aes');
+      const cae = byId('settings-caesar');
+      if (vig) vig.classList.toggle('is-hidden', appState.cipher !== 'vigenere');
+      if (aes) aes.classList.toggle('is-hidden', appState.cipher !== 'aes');
+      if (cae) cae.classList.toggle('is-hidden', appState.cipher !== 'caesar');
+    }
+
+    function handleOptionChange() {
+      const dd1Chk = byId('dd1-prefix-toggle');
+      const aesFmt = byId('aes-key-format');
+      const dd2Fmt = byId('aes-dd2-format');
+      const dd2Chk = byId('dd2-prefix-toggle');
+
+      if (dd1Chk) appState.dd1Prefix = dd1Chk.checked;
+      if (aesFmt) appState.aesKeyFormat = aesFmt.value;
+      if (dd2Fmt) appState.aesDd2Format = dd2Fmt.value;
+      if (dd2Chk) appState.dd2Prefix = dd2Chk.checked;
+
+      updateAesKeyLabel();
+      validateCurrentKeyInline();
+      if (appState.workspaceMode === 'direct') {
+        executeDirectTransform();
+      }
+      persistAppState();
+    }
+
+    function updateAesKeyLabel() {
+      const lbl = byId('aes-key-label');
+      const inp = byId('aes-key');
+      if (!lbl || !inp) return;
+      if (appState.aesKeyFormat === 'hex') {
+        lbl.textContent = `256-Bit Hex Key (64 hex characters)`;
+        inp.placeholder = `64 hexadecimal characters (0–9, a–f)…`;
+      } else {
+        lbl.textContent = `Passphrase (Derived via SHA-256 to 256-bit key)`;
+        inp.placeholder = `Enter passphrase…`;
+      }
+    }
+
+    function handleKeyInput() {
+      const vigInp = byId('vigenere-key');
+      const aesInp = byId('aes-key');
+      if (vigInp) appState.vigenereKey = vigInp.value;
+      if (aesInp) appState.aesKey = aesInp.value;
+      validateCurrentKeyInline();
+      if (appState.workspaceMode === 'direct') {
+        executeDirectTransform();
+      }
+    }
+
+    function syncShiftFromSlider(val) {
+      const num = byId('caesar-shift-number');
+      if (num) num.value = val;
+      appState.caesarShift = parseInt(val, 10);
+      validateCurrentKeyInline();
+      if (appState.workspaceMode === 'direct') {
+        executeDirectTransform();
+      }
+      persistAppState();
+    }
+
+    function syncShiftFromNumber(val) {
+      const parsed = Number(val);
+      const slider = byId('caesar-shift-slider');
+      if (Number.isInteger(parsed) && slider) {
+        const clamped = Math.min(25, Math.max(1, Math.abs(parsed) || 1));
+        slider.value = String(clamped);
+      }
+      appState.caesarShift = val === '' ? NaN : parsed;
+      validateCurrentKeyInline();
+      if (appState.workspaceMode === 'direct') {
+        executeDirectTransform();
+      }
+      persistAppState();
+    }
+
+    function generateRandomAesKey() {
+      const bytes = new Uint8Array(32);
+      window.crypto.getRandomValues(bytes);
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      const aesFmt = byId('aes-key-format');
+      const aesInp = byId('aes-key');
+      if (aesFmt) aesFmt.value = 'hex';
+      appState.aesKeyFormat = 'hex';
+      updateAesKeyLabel();
+      if (aesInp) aesInp.value = hex;
+      appState.aesKey = hex;
+      validateCurrentKeyInline();
+      if (appState.workspaceMode === 'direct') {
+        executeDirectTransform();
+      }
+    }
+
+    function loadNeutralSample() {
+      const sampleText = `Routine telemetry calibration check: station relay nominal at 04:00 UTC. Antenna azimuth confirmed at 14.2 degrees.`;
+      const directEl = byId('direct-input');
+      appState.directInput = sampleText;
+      appState.directFilename = 'neutral-sample.txt';
+      if (directEl) directEl.value = sampleText;
+
+      if (appState.cipher === 'vigenere') {
+        const vigInp = byId('vigenere-key');
+        if (vigInp && !vigInp.value.trim()) {
+          vigInp.value = 'TELEMETRY';
+          appState.vigenereKey = 'TELEMETRY';
+        }
+      } else if (appState.cipher === 'aes') {
+        const aesInp = byId('aes-key');
+        if (aesInp && !aesInp.value.trim()) {
+          generateRandomAesKey();
+        }
+      }
+
+      setWorkspaceMode('direct');
+      setAction('encrypt');
+      updateDirectInputMeta();
+      executeDirectTransform();
+    }
+
+    /* ============================================================
+       Cipher Validation & Core Cryptographic Implementations
+       ============================================================ */
+    function validateVigenereKey(rawKey) {
+      const key = (rawKey || '').trim();
+      if (!key) {
+        return { ok: false, error: `Vigenère key is empty. Enter a keyword using letters A–Z.` };
+      }
+      if (!/^[A-Za-z]+$/.test(key)) {
+        return { ok: false, error: `Invalid Vigenère key: use ASCII letters A–Z only (no spaces, digits, or symbols).` };
+      }
+      return { ok: true, key: key.toUpperCase() };
+    }
+
+    function validateCaesarShift(rawShift) {
+      if (rawShift === '' || rawShift === null || rawShift === undefined || Number.isNaN(Number(rawShift))) {
+        return { ok: false, error: `Caesar shift must be a whole number (for example, 3 or -3).` };
+      }
+      const num = Number(rawShift);
+      if (!Number.isInteger(num) || num < -25 || num > 25) {
+        return { ok: false, error: `Caesar shift must be an integer between -25 and 25.` };
+      }
+      return { ok: true, shift: num };
+    }
+
+    function validateAesKeyInput(rawKey, format) {
+      const trimmed = (rawKey || '').trim();
+      if (!trimmed) {
+        return {
+          ok: false,
+          error: format === 'hex'
+            ? `AES-256-GCM key is empty. Enter a 64-character hexadecimal key or generate one.`
+            : `Passphrase is empty. Enter a passphrase to derive a 256-bit key.`
+        };
+      }
+      if (format === 'hex') {
+        const clean = trimmed.replace(/\s+/g, '');
+        if (!/^[0-9a-fA-F]+$/.test(clean)) {
+          return { ok: false, error: `Invalid AES hex key: contains non-hexadecimal characters (allowed: 0–9, a–f, A–F).` };
+        }
+        if (clean.length !== 64) {
+          return { ok: false, error: `Invalid AES-256 hex key length: expected 64 hex characters (32 bytes), found ${clean.length}.` };
+        }
+        return { ok: true, rawBytes: hexToBytes(clean) };
+      }
+      return { ok: true, passphrase: trimmed };
+    }
+
+    function validateCurrentKeyInline() {
+      const vigErr = byId('vigenere-key-error');
+      const vigInp = byId('vigenere-key');
+      const aesErr = byId('aes-key-error');
+      const aesInp = byId('aes-key');
+      const caeErr = byId('caesar-key-error');
+      const caeInp = byId('caesar-shift-number');
+
+      if (vigErr && vigInp) {
+        if (appState.cipher === 'vigenere' && vigInp.value.length > 0) {
+          const res = validateVigenereKey(vigInp.value);
+          vigErr.textContent = res.ok ? '' : res.error;
+          vigInp.classList.toggle('is-error', !res.ok);
+        } else {
+          vigErr.textContent = '';
+          vigInp.classList.remove('is-error');
+        }
+      }
+
+      if (aesErr && aesInp) {
+        if (appState.cipher === 'aes' && aesInp.value.length > 0) {
+          const res = validateAesKeyInput(aesInp.value, appState.aesKeyFormat);
+          aesErr.textContent = res.ok ? '' : res.error;
+          aesInp.classList.toggle('is-error', !res.ok);
+        } else {
+          aesErr.textContent = '';
+          aesInp.classList.remove('is-error');
+        }
+      }
+
+      if (caeErr && caeInp) {
+        if (appState.cipher === 'caesar') {
+          const res = validateCaesarShift(caeInp.value);
+          caeErr.textContent = res.ok ? '' : res.error;
+          caeInp.classList.toggle('is-error', !res.ok);
+        } else {
+          caeErr.textContent = '';
+          caeInp.classList.remove('is-error');
+        }
+      }
+    }
+
+    function transformCaesar(text, shift, action) {
+      const effShift = action === 'encrypt' ? shift : -shift;
+      const norm = ((effShift % 26) + 26) % 26;
+      let out = '';
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code >= 65 && code <= 90) {
+          out += String.fromCharCode(((code - 65 + norm) % 26) + 65);
+        } else if (code >= 97 && code <= 122) {
+          out += String.fromCharCode(((code - 97 + norm) % 26) + 97);
+        } else {
+          out += text[i];
+        }
+      }
+      return out;
+    }
+
+    function transformVigenere(text, upperKey, action) {
+      let out = '';
+      let keyIdx = 0;
+      const keyLen = upperKey.length;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        const shift = upperKey.charCodeAt(keyIdx % keyLen) - 65;
+        if (code >= 65 && code <= 90) {
+          const delta = action === 'encrypt' ? shift : (26 - shift);
+          out += String.fromCharCode(((code - 65 + delta) % 26) + 65);
+          keyIdx++;
+        } else if (code >= 97 && code <= 122) {
+          const delta = action === 'encrypt' ? shift : (26 - shift);
+          out += String.fromCharCode(((code - 97 + delta) % 26) + 97);
+          keyIdx++;
+        } else {
+          out += text[i];
+        }
+      }
+      return out;
+    }
+
+    function detectDdTag(text) {
+      const trimmed = (text || '').trim();
+      if (trimmed.startsWith('DD1:')) return 'DD1';
+      if (trimmed.startsWith('DD2:')) return 'DD2';
+      return 'NONE';
+    }
+
+    /* Binary / Encoding Helpers */
+    function hexToBytes(hex) {
+      const clean = hex.trim().replace(/\s+/g, '');
+      if (clean.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(clean)) {
+        throw new Error(`Invalid hexadecimal string.`);
+      }
+      const arr = new Uint8Array(clean.length / 2);
+      for (let i = 0; i < arr.length; i++) {
+        arr[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+      }
+      return arr;
+    }
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBytes(b64, snippetName) {
+      const normalised = (b64 || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+      const padLen = (4 - (normalised.length % 4)) % 4;
+      const padded = normalised + '='.repeat(padLen);
+      let binary;
+      try {
+        binary = atob(padded);
+      } catch (_e) {
+        const label = snippetName ? ` (${snippetName})` : '';
+        throw new Error(`Invalid Base64 encoding in payload${label}. Ensure you filtered for DD2 rows or unchecked the prefix requirement if using raw ciphertext.`);
+      }
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function importAesKey(keyValidation) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error(`Web Crypto API (AES-256-GCM) is unavailable in this browser context.`);
+      }
+      let rawKeyBytes;
+      if (keyValidation.rawBytes) {
+        rawKeyBytes = keyValidation.rawBytes;
+      } else {
+        const enc = new TextEncoder().encode(keyValidation.passphrase);
+        const hashBuf = await window.crypto.subtle.digest('SHA-256', enc);
+        rawKeyBytes = new Uint8Array(hashBuf);
+      }
+      return window.crypto.subtle.importKey(
+        'raw',
+        rawKeyBytes,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    function parseDd2Payload(rawInput, requirePrefix) {
+      const trimmed = (rawInput || '').trim();
+      if (!trimmed) {
+        throw new Error(`Input is empty. Provide a DD2 ciphertext payload to decrypt.`);
+      }
+      if (trimmed.startsWith('DD1:')) {
+        throw new Error(`Format mismatch: input carries a DD1: (Vigenère) tag, but AES-256-GCM decryption is active.`);
+      }
+
+      let body = trimmed;
+      if (body.toUpperCase().startsWith('DD2:')) {
+        body = body.slice(4).trim();
+      } else if (body.toUpperCase().startsWith('DD2.')) {
+        body = body.slice(4).trim();
+      } else if (requirePrefix) {
+        throw new Error(`Invalid DD2 format: missing required "DD2:" or "DD2." prefix tag. Uncheck the DD2 prefix requirement if decrypting a raw IV:ciphertext payload.`);
+      }
+
+      if (!body) {
+        throw new Error(`Invalid DD2 format: payload after prefix is empty.`);
+      }
+
+      let delimiter = ':';
+      if (body.includes(':')) {
+        delimiter = ':';
+      } else if (body.includes('.')) {
+        delimiter = '.';
+      }
+
+      let rawParts = body.split(delimiter).map(p => p.trim()).filter(p => p.length > 0);
+
+      // Filter out message ID or metadata tokens (e.g., MSG-000212)
+      let parts = rawParts.filter(p => !(/^MSG[-_]/i.test(p) || /^MSG$/i.test(p)));
+
+      if (parts.length === 0) {
+        throw new Error(`Invalid DD2 payload: no valid ciphertext/IV parts found after filtering metadata.`);
+      }
+
+      // 3-part format: e.g. iv_hex (24 chars), tag_hex (32 chars), ct_b64 or ct_hex
+      if (parts.length === 3) {
+        const [p1, p2, p3] = parts;
+        const isP1Hex = p1.length === 24 && /^[0-9a-fA-F]+$/.test(p1);
+        const isP2Hex = p2.length === 32 && /^[0-9a-fA-F]+$/.test(p2);
+        if (isP1Hex && isP2Hex) {
+          const iv = hexToBytes(p1);
+          const tag = hexToBytes(p2);
+          let ct;
+          if (/^[0-9a-fA-F]+$/.test(p3) && p3.length % 2 === 0) {
+            ct = hexToBytes(p3);
+          } else {
+            ct = base64ToBytes(p3, 'ciphertext');
+          }
+          const combinedCt = new Uint8Array(ct.length + tag.length);
+          combinedCt.set(ct, 0);
+          combinedCt.set(tag, ct.length);
+          return { iv, ct: combinedCt };
+        }
+      }
+
+      // 2-part format: e.g. iv (12 bytes / 24 hex), ct (with tag)
+      if (parts.length === 2) {
+        const [p1, p2] = parts;
+        const p1IsHex = p1.length === 24 && /^[0-9a-fA-F]+$/.test(p1);
+        const p2IsHex = /^[0-9a-fA-F]+$/.test(p2) && p2.length % 2 === 0;
+
+        let iv, ct;
+        if (p1IsHex && p2IsHex) {
+          iv = hexToBytes(p1);
+          ct = hexToBytes(p2);
+        } else if (p1IsHex) {
+          iv = hexToBytes(p1);
+          ct = base64ToBytes(p2, 'ciphertext');
+        } else {
+          iv = base64ToBytes(p1, 'IV');
+          ct = base64ToBytes(p2, 'ciphertext');
+        }
+
+        if (iv.length !== 12) {
+          throw new Error(`Invalid DD2 IV length: expected 12 bytes (96 bits), found ${iv.length} bytes.`);
+        }
+        if (ct.length < 16) {
+          throw new Error(`Invalid DD2 payload: ciphertext must include at least a 16-byte GCM authentication tag.`);
+        }
+        return { iv, ct };
+      }
+
+      // 1-part format: e.g. combined base64 or hex
+      if (parts.length === 1) {
+        const single = parts[0];
+        let combined;
+        if (/^[0-9a-fA-F]+$/.test(single) && single.length >= 56 && single.length % 2 === 0) {
+          combined = hexToBytes(single);
+        } else {
+          combined = base64ToBytes(single, 'combined payload');
+        }
+        if (combined.length < 28) {
+          throw new Error(`Invalid DD2 combined payload: expected at least 28 bytes (12-byte IV + 16-byte GCM tag), found ${combined.length} bytes.`);
+        }
+        return {
+          iv: combined.slice(0, 12),
+          ct: combined.slice(12)
+        };
+      }
+
+      throw new Error(`Invalid DD2 format: expected "DD2:<iv>:<ciphertext>" or "DD2.<iv>.<tag>.<ciphertext>".`);
+    }
+
+    async function runTransformSingle(rawText, options) {
+      const { cipher, action, vigKey, dd1Prefix, aesKey, aesKeyFormat, aesDd2Format, dd2Prefix, caesarShift } = options;
+
+      if (rawText === undefined || rawText === null || rawText.length === 0) {
+        return { ok: false, error: `Input text is empty.`, statusLabel: `Empty input` };
+      }
+
+      const detected = detectDdTag(rawText);
+
+      if (cipher === 'vigenere') {
+        const keyRes = validateVigenereKey(vigKey);
+        if (!keyRes.ok) return { ok: false, error: keyRes.error, statusLabel: `Invalid key` };
+
+        if (action === 'decrypt') {
+          if (detected === 'DD2') {
+            return {
+              ok: false,
+              error: `Format mismatch: input begins with "DD2:" (AES-256-GCM), but Vigenère (DD1) is selected.`,
+              statusLabel: `DD2 mismatch`
+            };
+          }
+          let payload = rawText;
+          if (rawText.trimStart().startsWith('DD1:')) {
+            const idx = rawText.indexOf('DD1:');
+            payload = rawText.slice(idx + 4);
+          } else if (dd1Prefix) {
+            return {
+              ok: false,
+              error: `Invalid DD1 format: missing "DD1:" prefix tag. Disable the DD1 prefix requirement to decrypt raw Vigenère text.`,
+              statusLabel: `Invalid DD1`
+            };
+          }
+          const plain = transformVigenere(payload, keyRes.key, 'decrypt');
+          return { ok: true, result: plain, statusLabel: `Decrypted (Vigenère)`, forFreqBefore: payload, forFreqAfter: plain };
+        } else {
+          const cipherBody = transformVigenere(rawText, keyRes.key, 'encrypt');
+          const out = dd1Prefix ? `DD1:${cipherBody}` : cipherBody;
+          return { ok: true, result: out, statusLabel: `Encrypted (Vigenère)`, forFreqBefore: rawText, forFreqAfter: cipherBody };
+        }
+      }
+
+      if (cipher === 'caesar') {
+        const shiftRes = validateCaesarShift(caesarShift);
+        if (!shiftRes.ok) return { ok: false, error: shiftRes.error, statusLabel: `Invalid shift` };
+        const out = transformCaesar(rawText, shiftRes.shift, action);
+        const label = action === 'encrypt' ? `Encrypted (Caesar +${shiftRes.shift})` : `Decrypted (Caesar ${shiftRes.shift})`;
+        return { ok: true, result: out, statusLabel: label, forFreqBefore: rawText, forFreqAfter: out };
+      }
+
+      if (cipher === 'aes') {
+        const keyRes = validateAesKeyInput(aesKey, aesKeyFormat);
+        if (!keyRes.ok) return { ok: false, error: keyRes.error, statusLabel: `Invalid AES key` };
+
+        let cryptoKey;
+        try {
+          cryptoKey = await importAesKey(keyRes);
+        } catch (err) {
+          return { ok: false, error: err.message || `Failed to import AES-256 key.`, statusLabel: `Key error` };
+        }
+
+        if (action === 'encrypt') {
+          try {
+            const iv = new Uint8Array(12);
+            window.crypto.getRandomValues(iv);
+            const encoded = new TextEncoder().encode(rawText);
+            const buf = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, encoded);
+            const ct = new Uint8Array(buf);
+            let formatted;
+            if (aesDd2Format === 'b64_combined') {
+              const combined = new Uint8Array(iv.length + ct.length);
+              combined.set(iv, 0);
+              combined.set(ct, iv.length);
+              formatted = bytesToBase64(combined);
+            } else if (aesDd2Format === 'hex_colon') {
+              formatted = `${bytesToHex(iv)}:${bytesToHex(ct)}`;
+            } else {
+              formatted = `${bytesToBase64(iv)}:${bytesToBase64(ct)}`;
+            }
+            const out = dd2Prefix ? `DD2:${formatted}` : formatted;
+            return { ok: true, result: out, statusLabel: `Encrypted (AES-256-GCM)`, forFreqBefore: rawText, forFreqAfter: out };
+          } catch (err) {
+            return { ok: false, error: `AES-256-GCM encryption failed: ${err.message || 'Unknown error.'}`, statusLabel: `Encryption error` };
+          }
+        } else {
+          let parsed;
+          try {
+            parsed = parseDd2Payload(rawText, dd2Prefix);
+          } catch (err) {
+            return { ok: false, error: err.message, statusLabel: `Invalid DD2` };
+          }
+
+          try {
+            const plainBuf = await window.crypto.subtle.decrypt(
+              { name: 'AES-GCM', iv: parsed.iv },
+              cryptoKey,
+              parsed.ct
+            );
+            const plain = new TextDecoder('utf-8', { fatal: true }).decode(plainBuf);
+            return { ok: true, result: plain, statusLabel: `Auth OK · Decrypted`, forFreqBefore: rawText, forFreqAfter: plain };
+          } catch (_err) {
+            return {
+              ok: false,
+              error: `AES-256-GCM authentication failed: the key is incorrect, or the ciphertext/IV/tag has been altered or corrupted.`,
+              statusLabel: `Auth failed`
+            };
+          }
+        }
+      }
+
+      return { ok: false, error: `Unsupported cipher selection.`, statusLabel: `Error` };
+    }
+
+    function getActiveCipherOptions() {
+      return {
+        cipher: appState.cipher,
+        action: appState.action,
+        vigKey: (byId('vigenere-key') ? byId('vigenere-key').value : appState.vigenereKey),
+        dd1Prefix: appState.dd1Prefix,
+        aesKey: (byId('aes-key') ? byId('aes-key').value : appState.aesKey),
+        aesKeyFormat: appState.aesKeyFormat,
+        aesDd2Format: appState.aesDd2Format,
+        dd2Prefix: appState.dd2Prefix,
+        caesarShift: appState.caesarShift
+      };
+    }
+
+    /* ============================================================
+       Direct Text Workspace Logic
+       ============================================================ */
+    function handleDirectTextInput() {
+      const inp = byId('direct-input');
+      if (!inp) return;
+      appState.directInput = inp.value;
+      updateDirectInputMeta();
+      executeDirectTransform();
+      persistAppState();
+    }
+
+    function countAzLetters(str) {
+      let c = 0;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        if ((ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122)) c++;
+      }
+      return c;
+    }
+
+    function updateDirectInputMeta() {
+      const text = appState.directInput || '';
+      const statsEl = byId('direct-input-stats');
+      const tagEl = byId('detected-tag-chip');
+      const matchBtn = byId('match-detected-btn');
+      const matchLbl = byId('match-detected-label');
+      const fileLbl = byId('loaded-txt-name');
+
+      if (statsEl) statsEl.textContent = `${text.length} chars · ${countAzLetters(text)} letters`;
+      if (fileLbl) fileLbl.textContent = appState.directFilename ? `Loaded file: ${appState.directFilename}` : `Direct text entry`;
+
+      const tag = detectDdTag(text);
+      if (tagEl) {
+        tagEl.className = 'status-chip';
+        if (tag === 'DD1') {
+          tagEl.textContent = `Detected: DD1 (Vigenère)`;
+          tagEl.classList.add('chip-cyan');
+        } else if (tag === 'DD2') {
+          tagEl.textContent = `Detected: DD2 (AES-256-GCM)`;
+          tagEl.classList.add('chip-amber');
+        } else {
+          tagEl.textContent = text.trim() ? `No DD Tag` : `Plaintext`;
+          tagEl.classList.add('chip-neutral');
+        }
+      }
+
+      if (matchBtn && matchLbl) {
+        const needsSwitch = (tag === 'DD1' && (appState.cipher !== 'vigenere' || appState.action !== 'decrypt')) ||
+                            (tag === 'DD2' && (appState.cipher !== 'aes' || appState.action !== 'decrypt'));
+        matchBtn.classList.toggle('is-hidden', !needsSwitch);
+        if (tag === 'DD1') matchLbl.textContent = `Switch to Vigenère Decrypt`;
+        if (tag === 'DD2') matchLbl.textContent = `Switch to AES-256-GCM Decrypt`;
+      }
+    }
+
+    function switchToDetectedTag() {
+      const tag = detectDdTag(appState.directInput);
+      const sel = byId('cipher-select');
+      if (tag === 'DD1') {
+        appState.cipher = 'vigenere';
+        if (sel) sel.value = 'vigenere';
+      } else if (tag === 'DD2') {
+        appState.cipher = 'aes';
+        if (sel) sel.value = 'aes';
+      }
+      appState.action = 'decrypt';
+      updateCipherSettingsUI();
+      updateActionUI();
+      updateDirectInputMeta();
+      executeDirectTransform();
+      persistAppState();
+    }
+
+    async function executeDirectTransform() {
+      const runId = ++asyncRunCounter;
+      const errBanner = byId('direct-error-banner');
+      const errText = byId('direct-error-text');
+      const outWell = byId('direct-output-well');
+      const statusChip = byId('direct-status-chip');
+      const outStats = byId('direct-output-stats');
+      const copyBtn = byId('copy-direct-btn');
+      const swapBtn = byId('swap-direct-btn');
+      const dlBtn = byId('download-txt-btn');
+
+      const input = appState.directInput || '';
+      if (!input.trim()) {
+        appState.directOutput = '';
+        if (errBanner) errBanner.classList.add('is-hidden');
+        if (outWell) {
+          outWell.textContent = `Enter text and provide a valid key to see the transformed output here.`;
+          outWell.classList.add('is-empty');
+        }
+        if (statusChip) {
+          statusChip.className = 'status-chip chip-neutral';
+          statusChip.textContent = `Awaiting input`;
+        }
+        if (outStats) outStats.textContent = `0 chars · 0 letters`;
+        if (copyBtn) copyBtn.disabled = true;
+        if (swapBtn) swapBtn.disabled = true;
+        if (dlBtn) dlBtn.disabled = true;
+        appState.directLastValidForChart = { before: '', after: '', cipher: appState.cipher };
+        updateFrequencyChart();
+        return;
+      }
+
+      const res = await runTransformSingle(input, getActiveCipherOptions());
+      if (runId !== asyncRunCounter) return; // Stale async AES call
+
+      if (!res.ok) {
+        appState.directOutput = '';
+        if (errBanner && errText) {
+          errBanner.classList.remove('is-hidden');
+          errText.innerHTML = `<strong>${escapeHtml(res.statusLabel)}:</strong> ${escapeHtml(res.error)}`;
+        }
+        if (outWell) {
+          outWell.textContent = `Transformation blocked until the configuration or format issue above is resolved.`;
+          outWell.classList.add('is-empty');
+        }
+        if (statusChip) {
+          statusChip.className = 'status-chip chip-error';
+          statusChip.textContent = res.statusLabel;
+        }
+        if (outStats) outStats.textContent = `0 chars · 0 letters`;
+        if (copyBtn) copyBtn.disabled = true;
+        if (swapBtn) swapBtn.disabled = true;
+        if (dlBtn) dlBtn.disabled = true;
+        appState.directLastValidForChart = { before: input, after: '', cipher: appState.cipher };
+        updateFrequencyChart();
+        return;
+      }
+
+      appState.directOutput = res.result;
+      if (errBanner) errBanner.classList.add('is-hidden');
+      if (outWell) {
+        outWell.textContent = res.result;
+        outWell.classList.remove('is-empty');
+      }
+      if (statusChip) {
+        statusChip.className = 'status-chip chip-sage';
+        statusChip.textContent = res.statusLabel;
+      }
+      if (outStats) outStats.textContent = `${res.result.length} chars · ${countAzLetters(res.result)} letters`;
+      if (copyBtn) copyBtn.disabled = false;
+      if (swapBtn) swapBtn.disabled = false;
+      if (dlBtn) dlBtn.disabled = false;
+
+      appState.directLastValidForChart = {
+        before: res.forFreqBefore,
+        after: res.forFreqAfter,
+        cipher: appState.cipher
+      };
+      updateFrequencyChart();
+    }
+
+    function executeCurrentMode() {
+      if (appState.workspaceMode === 'csv') {
+        processCsvBatch();
+      } else {
+        executeDirectTransform();
+      }
+    }
+
+    async function copyDirectOutput() {
+      if (!appState.directOutput) return;
+      const btn = byId('copy-direct-btn');
+      const ok = await copyTextToClipboard(appState.directOutput);
+      if (btn && ok) {
+        const orig = btn.innerHTML;
+        btn.textContent = `Copied!`;
+        setTimeout(() => { btn.innerHTML = orig; refreshIcons(); }, 1500);
+      }
+    }
+
+    function swapOutputToInput() {
+      if (!appState.directOutput) return;
+      const inp = byId('direct-input');
+      appState.directInput = appState.directOutput;
+      appState.directFilename = '';
+      if (inp) inp.value = appState.directInput;
+      setAction(appState.action === 'encrypt' ? 'decrypt' : 'encrypt');
+      updateDirectInputMeta();
+      executeDirectTransform();
+      persistAppState();
+    }
+
+    function clearDirectWorkspace(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.classList.add('btn-danger-armed');
+        btn.textContent = `Click again to clear`;
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('btn-danger-armed');
+            btn.innerHTML = `<i data-lucide="trash-2" width="16" height="16" aria-hidden="true"></i> Clear`;
+            refreshIcons();
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.classList.remove('btn-danger-armed');
+        btn.innerHTML = `<i data-lucide="trash-2" width="16" height="16" aria-hidden="true"></i> Clear`;
+        refreshIcons();
+      }
+      appState.directInput = '';
+      appState.directOutput = '';
+      appState.directFilename = '';
+      const inp = byId('direct-input');
+      if (inp) inp.value = '';
+      updateDirectInputMeta();
+      executeDirectTransform();
+      persistAppState();
+    }
+
+    function downloadDirectTxt() {
+      if (!appState.directOutput) return;
+      const base = appState.directFilename ? appState.directFilename.replace(/\.[^.]+$/, '') : 'cipher-output';
+      const filename = `${base}-${appState.cipher}-${appState.action}.txt`;
+      triggerDownload(appState.directOutput, 'text/plain', filename);
+    }
+
+    /* ============================================================
+       File Upload & RFC-4180 CSV Parsing
+       ============================================================ */
+    function handleFileSelect(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const file = fileList[0];
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const content = typeof ev.target.result === 'string' ? ev.target.result : '';
+        const lowerName = (file.name || '').toLowerCase();
+        if (lowerName.endsWith('.csv')) {
+          loadCsvContent(file.name, content);
+        } else {
+          loadTxtContent(file.name, content);
+        }
+      };
+      reader.onerror = function () {
+        const banner = byId('direct-error-banner');
+        const txt = byId('direct-error-text');
+        if (banner && txt) {
+          banner.classList.remove('is-hidden');
+          txt.innerHTML = `<strong>File Read Error:</strong> Could not read "${escapeHtml(file.name)}". Verify permissions and encoding (UTF-8).`;
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function loadTxtContent(filename, content) {
+      appState.directInput = content;
+      appState.directFilename = filename;
+      const inp = byId('direct-input');
+      if (inp) inp.value = content;
+      setWorkspaceMode('direct');
+      updateDirectInputMeta();
+      executeDirectTransform();
+      persistAppState();
+    }
+
+    function parseCsvRfc4180(rawText) {
+      const text = rawText.replace(/^\uFEFF/, '');
+      const rows = [];
+      let curRow = [];
+      let curField = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            curField += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            curField += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            curRow.push(curField);
+            curField = '';
+          } else if (ch === '\r' && next === '\n') {
+            curRow.push(curField);
+            rows.push(curRow);
+            curRow = [];
+            curField = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            curRow.push(curField);
+            rows.push(curRow);
+            curRow = [];
+            curField = '';
+          } else {
+            curField += ch;
+          }
+        }
+      }
+
+      if (curField.length > 0 || curRow.length > 0) {
+        curRow.push(curField);
+        rows.push(curRow);
+      }
+
+      // Drop trailing completely empty line
+      while (rows.length > 0 && rows[rows.length - 1].length === 1 && rows[rows.length - 1][0] === '') {
+        rows.pop();
+      }
+      return rows;
+    }
+
+    function loadCsvContent(filename, content) {
+      const parsed = parseCsvRfc4180(content);
+      const errBanner = byId('csv-error-banner');
+      const errText = byId('csv-error-text');
+
+      if (parsed.length < 2) {
+        setWorkspaceMode('csv');
+        if (errBanner && errText) {
+          errBanner.classList.remove('is-hidden');
+          errText.innerHTML = `<strong>Invalid CSV:</strong> "${escapeHtml(filename)}" must contain a header row and at least one data row.`;
+        }
+        return;
+      }
+
+      if (errBanner) errBanner.classList.add('is-hidden');
+      const headers = parsed[0].map((h, idx) => (h.trim() ? h.trim() : `Column_${idx + 1}`));
+      const dataRows = [];
+
+      for (let r = 1; r < parsed.length; r++) {
+        const cells = parsed[r];
+        const obj = {};
+        const arr = [];
+        for (let c = 0; c < headers.length; c++) {
+          const val = c < cells.length ? cells[c] : '';
+          arr.push(val);
+          obj[headers[c]] = val;
+        }
+        dataRows.push({
+          rowIndex: r,
+          originalArray: arr,
+          originalObj: obj,
+          selected: true,
+          result: '',
+          status: 'Pending', // 'Pending' | 'OK' | 'Error' | 'Skipped'
+          note: '',
+          cipherUsed: '',
+          actionUsed: ''
+        });
+      }
+
+      appState.csv.filename = filename;
+      appState.csv.headers = headers;
+      appState.csv.rows = dataRows;
+      appState.csv.inspectedRowIndex = -1;
+
+      // Auto-detect ID and Message columns
+      const idCandidates = ['messageid', 'message_id', 'recordid', 'id', 'msgid'];
+      const msgCandidates = ['message', 'text', 'body', 'content', 'payload', 'ciphertext', 'log', 'communication'];
+      appState.csv.idCol = headers.find((h) => idCandidates.includes(h.toLowerCase())) || '__row_index__';
+      appState.csv.msgCol = headers.find((h) => msgCandidates.includes(h.toLowerCase())) || headers[headers.length - 1];
+
+      populateCsvSelectors();
+      setWorkspaceMode('csv');
+      renderCsvWorkspace();
+      updateFrequencyChart();
+    }
+
+    function populateCsvSelectors() {
+      const msgSel = byId('csv-msg-col');
+      const idSel = byId('csv-id-col');
+      if (!msgSel || !idSel) return;
+
+      msgSel.innerHTML = '';
+      idSel.innerHTML = '';
+
+      const rowOpt = document.createElement('option');
+      rowOpt.value = '__row_index__';
+      rowOpt.textContent = 'Row Number (#)';
+      idSel.appendChild(rowOpt);
+
+      appState.csv.headers.forEach((h) => {
+        const opt1 = document.createElement('option');
+        opt1.value = h;
+        opt1.textContent = h;
+        msgSel.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = h;
+        opt2.textContent = h;
+        idSel.appendChild(opt2);
+      });
+
+      msgSel.value = appState.csv.msgCol;
+      idSel.value = appState.csv.idCol;
+    }
+
+    function handleCsvColumnChange() {
+      const msgSel = byId('csv-msg-col');
+      const idSel = byId('csv-id-col');
+      if (msgSel) appState.csv.msgCol = msgSel.value;
+      if (idSel) appState.csv.idCol = idSel.value;
+      // Clear stale results when changing target column
+      appState.csv.rows.forEach((r) => {
+        r.result = '';
+        r.status = 'Pending';
+        r.note = '';
+        delete r.freqBefore;
+        delete r.freqAfter;
+      });
+      renderCsvWorkspace();
+      updateFrequencyChart();
+    }
+
+    function getFilteredCsvRows() {
+      const qEl = byId('csv-filter-input');
+      const query = qEl ? qEl.value.trim().toLowerCase() : '';
+      if (!query) return appState.csv.rows;
+      return appState.csv.rows.filter((row) => {
+        const idVal = appState.csv.idCol === '__row_index__'
+          ? String(row.rowIndex)
+          : String(row.originalObj[appState.csv.idCol] || '');
+        const msgVal = String(row.originalObj[appState.csv.msgCol] || '');
+        return (
+          idVal.toLowerCase().includes(query) ||
+          msgVal.toLowerCase().includes(query) ||
+          row.result.toLowerCase().includes(query) ||
+          row.status.toLowerCase().includes(query) ||
+          row.note.toLowerCase().includes(query)
+        );
+      });
+    }
+
+    function selectAllCsvRows(flag) {
+      const visible = getFilteredCsvRows();
+      if (flag) {
+        visible.forEach((r) => { r.selected = true; });
+      } else {
+        appState.csv.rows.forEach((r) => { r.selected = false; });
+      }
+      renderCsvWorkspace();
+    }
+
+    function toggleCsvRow(rowIndex) {
+      const row = appState.csv.rows.find((r) => r.rowIndex === rowIndex);
+      if (!row) return;
+      row.selected = !row.selected;
+      updateCsvSummaryCounts();
+    }
+
+    function inspectCsvRow(rowIndex) {
+      appState.csv.inspectedRowIndex = rowIndex;
+      renderCsvInspector();
+      renderCsvTable();
+      updateFrequencyChart();
+    }
+
+    function closeRowInspector() {
+      appState.csv.inspectedRowIndex = -1;
+      const card = byId('csv-inspector-card');
+      if (card) card.classList.add('is-hidden');
+      renderCsvTable();
+      updateFrequencyChart();
+    }
+
+    function renderCsvInspector() {
+      const card = byId('csv-inspector-card');
+      const idChip = byId('inspector-id-chip');
+      const statusChip = byId('inspector-status-chip');
+      const metaEl = byId('inspector-meta');
+      const origEl = byId('inspector-original');
+      const resEl = byId('inspector-result');
+      if (!card || !idChip || !statusChip || !metaEl || !origEl || !resEl) return;
+
+      const row = appState.csv.rows.find((r) => r.rowIndex === appState.csv.inspectedRowIndex);
+      if (!row) {
+        card.classList.add('is-hidden');
+        return;
+      }
+
+      card.classList.remove('is-hidden');
+      const recId = appState.csv.idCol === '__row_index__'
+        ? `Row ${row.rowIndex}`
+        : `${appState.csv.idCol}: ${row.originalObj[appState.csv.idCol] || '—'}`;
+      idChip.textContent = recId;
+
+      statusChip.className = 'status-chip';
+      if (row.status === 'OK') {
+        statusChip.classList.add('chip-sage');
+        statusChip.textContent = `OK`;
+      } else if (row.status === 'Error') {
+        statusChip.classList.add('chip-error');
+        statusChip.textContent = `Error`;
+      } else {
+        statusChip.classList.add('chip-neutral');
+        statusChip.textContent = row.status;
+      }
+
+      const otherCols = appState.csv.headers
+        .filter((h) => h !== appState.csv.msgCol)
+        .map((h) => `${h}: ${row.originalObj[h] || '—'}`)
+        .join(' · ');
+      metaEl.textContent = otherCols ? `Preserved record fields — ${otherCols}` : `Row ${row.rowIndex}`;
+
+      origEl.textContent = row.originalObj[appState.csv.msgCol] || '(empty)';
+      if (row.status === 'OK') {
+        resEl.textContent = row.result;
+        resEl.classList.remove('is-empty');
+      } else if (row.status === 'Error') {
+        resEl.textContent = row.note || 'Processing error.';
+        resEl.classList.add('is-empty');
+      } else {
+        resEl.textContent = `Not processed yet.`;
+        resEl.classList.add('is-empty');
+      }
+    }
+
+    function updateCsvSummaryCounts() {
+      const rows = appState.csv.rows;
+      const selEl = byId('csv-selected-count');
+      const okEl = byId('csv-ok-count');
+      const errEl = byId('csv-err-count');
+      const copyBtn = byId('copy-csv-results-btn');
+      const dlCsvBtn = byId('download-csv-btn');
+      const dlTxtBtn = byId('download-csv-txt-btn');
+
+      const selectedCount = rows.filter((r) => r.selected).length;
+      const okCount = rows.filter((r) => r.status === 'OK').length;
+      const errCount = rows.filter((r) => r.status === 'Error').length;
+      const hasAnyProcessed = rows.some((r) => r.status === 'OK' || r.status === 'Error');
+
+      if (selEl) selEl.textContent = String(selectedCount);
+      if (okEl) okEl.textContent = String(okCount);
+      if (errEl) errEl.textContent = String(errCount);
+      if (copyBtn) copyBtn.disabled = !hasAnyProcessed;
+      if (dlCsvBtn) dlCsvBtn.disabled = rows.length === 0;
+      if (dlTxtBtn) dlTxtBtn.disabled = !hasAnyProcessed;
+    }
+
+    function renderCsvWorkspace() {
+      const hasRows = appState.csv.rows.length > 0;
+      const emptyNotice = byId('csv-empty-notice');
+      const loadedArea = byId('csv-loaded-area');
+      const clearBtn = byId('clear-csv-btn');
+      const scopeWrap = byId('freq-csv-scope-wrap');
+
+      if (emptyNotice) emptyNotice.classList.toggle('is-hidden', hasRows);
+      if (loadedArea) loadedArea.classList.toggle('is-hidden', !hasRows);
+      if (clearBtn) clearBtn.disabled = !hasRows;
+      if (scopeWrap) scopeWrap.classList.toggle('is-hidden', appState.workspaceMode !== 'csv' || !hasRows);
+
+      if (!hasRows) return;
+
+      const fnEl = byId('csv-filename-val');
+      const dimEl = byId('csv-dimensions-val');
+      if (fnEl) fnEl.textContent = appState.csv.filename;
+      if (dimEl) dimEl.textContent = `${appState.csv.rows.length} rows · ${appState.csv.headers.length} columns`;
+
+      updateCsvSummaryCounts();
+      renderCsvInspector();
+      renderCsvTable();
+    }
+
+    function renderCsvTable() {
+      const tbody = byId('csv-table-body');
+      if (!tbody) return;
+      const filtered = getFilteredCsvRows();
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--on-surface-variant); padding:var(--space-lg);">No rows match the current filter.</td></tr>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach((row) => {
+        const tr = document.createElement('tr');
+        if (row.rowIndex === appState.csv.inspectedRowIndex) tr.classList.add('is-inspected');
+
+        const tdChk = document.createElement('td');
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = row.selected;
+        chk.ariaLabel = `Select row ${row.rowIndex}`;
+        chk.style.width = '20px';
+        chk.style.height = '20px';
+        chk.style.accentColor = getThemeToken('--primary');
+        chk.onchange = function () { toggleCsvRow(row.rowIndex); };
+        tdChk.appendChild(chk);
+
+        const tdRow = document.createElement('td');
+        tdRow.className = 'cell-mono';
+        tdRow.textContent = String(row.rowIndex);
+
+        const tdId = document.createElement('td');
+        tdId.className = 'cell-mono';
+        tdId.textContent = appState.csv.idCol === '__row_index__'
+          ? `#${row.rowIndex}`
+          : (row.originalObj[appState.csv.idCol] || '—');
+
+        const tdOrig = document.createElement('td');
+        tdOrig.className = 'cell-snippet';
+        const origText = String(row.originalObj[appState.csv.msgCol] || '');
+        const tag = detectDdTag(origText);
+        if (tag !== 'NONE') {
+          const badge = document.createElement('span');
+          badge.className = `status-chip ${tag === 'DD1' ? 'chip-cyan' : 'chip-amber'}`;
+          badge.style.marginRight = '6px';
+          badge.textContent = tag;
+          tdOrig.appendChild(badge);
+        }
+        tdOrig.appendChild(document.createTextNode(truncateText(origText, 160)));
+
+        const tdRes = document.createElement('td');
+        tdRes.className = 'cell-snippet';
+        if (row.status === 'OK') {
+          tdRes.textContent = truncateText(row.result, 160);
+        } else if (row.status === 'Error') {
+          tdRes.style.color = getThemeToken('--error');
+          tdRes.textContent = row.note;
+        } else {
+          tdRes.style.color = getThemeToken('--on-surface-variant');
+          tdRes.textContent = '—';
+        }
+
+        const tdStatus = document.createElement('td');
+        const stChip = document.createElement('span');
+        stChip.className = 'status-chip';
+        if (row.status === 'OK') {
+          stChip.classList.add('chip-sage');
+          stChip.textContent = `OK`;
+        } else if (row.status === 'Error') {
+          stChip.classList.add('chip-error');
+          stChip.textContent = `Error`;
+        } else if (row.status === 'Skipped') {
+          stChip.classList.add('chip-neutral');
+          stChip.textContent = `Skipped`;
+        } else {
+          stChip.classList.add('chip-neutral');
+          stChip.textContent = `Pending`;
+        }
+        tdStatus.appendChild(stChip);
+
+        const tdBtn = document.createElement('td');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-ghost btn-sm';
+        btn.textContent = `Inspect`;
+        btn.onclick = function () { inspectCsvRow(row.rowIndex); };
+        tdBtn.appendChild(btn);
+
+        tr.append(tdChk, tdRow, tdId, tdOrig, tdRes, tdStatus, tdBtn);
+        frag.appendChild(tr);
+      });
+
+      tbody.innerHTML = '';
+      tbody.appendChild(frag);
+    }
+
+    async function processCsvBatch() {
+      const errBanner = byId('csv-error-banner');
+      const errText = byId('csv-error-text');
+      if (appState.csv.rows.length === 0) return;
+
+      const selectedRows = appState.csv.rows.filter((r) => r.selected);
+      if (selectedRows.length === 0) {
+        if (errBanner && errText) {
+          errBanner.classList.remove('is-hidden');
+          errText.innerHTML = `<strong>No Rows Selected:</strong> Select at least one CSV row to process.`;
+        }
+        return;
+      }
+
+      const opts = getActiveCipherOptions();
+      // Pre-validate key before iterating batch
+      if (opts.cipher === 'vigenere') {
+        const kv = validateVigenereKey(opts.vigKey);
+        if (!kv.ok) {
+          if (errBanner && errText) {
+            errBanner.classList.remove('is-hidden');
+            errText.innerHTML = `<strong>Key Error:</strong> ${escapeHtml(kv.error)}`;
+          }
+          return;
+        }
+      } else if (opts.cipher === 'caesar') {
+        const sv = validateCaesarShift(opts.caesarShift);
+        if (!sv.ok) {
+          if (errBanner && errText) {
+            errBanner.classList.remove('is-hidden');
+            errText.innerHTML = `<strong>Shift Error:</strong> ${escapeHtml(sv.error)}`;
+          }
+          return;
+        }
+      } else if (opts.cipher === 'aes') {
+        const av = validateAesKeyInput(opts.aesKey, opts.aesKeyFormat);
+        if (!av.ok) {
+          if (errBanner && errText) {
+            errBanner.classList.remove('is-hidden');
+            errText.innerHTML = `<strong>AES Key Error:</strong> ${escapeHtml(av.error)}`;
+          }
+          return;
+        }
+      }
+
+      if (errBanner) errBanner.classList.add('is-hidden');
+
+      for (const row of appState.csv.rows) {
+        if (!row.selected) {
+          if (row.status === 'Pending') row.status = 'Skipped';
+          continue;
+        }
+        const cellVal = String(row.originalObj[appState.csv.msgCol] || '');
+        const res = await runTransformSingle(cellVal, opts);
+        row.cipherUsed = opts.cipher;
+        row.actionUsed = opts.action;
+        if (res.ok) {
+          row.result = res.result;
+          row.status = 'OK';
+          row.note = res.statusLabel;
+          row.freqBefore = res.forFreqBefore;
+          row.freqAfter = res.forFreqAfter;
+        } else {
+          row.result = '';
+          row.status = 'Error';
+          row.note = res.error;
+        }
+      }
+
+      renderCsvWorkspace();
+      updateFrequencyChart();
+    }
+
+    function escapeCsvCell(val) {
+      const s = String(val === null || val === undefined ? '' : val);
+      if (/[",\r\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    function downloadProcessedCsv() {
+      if (appState.csv.rows.length === 0) return;
+      const outHeaders = [
+        ...appState.csv.headers,
+        'Cipher_Method',
+        'Cipher_Action',
+        'Processed_Result',
+        'Process_Status',
+        'Process_Note'
+      ];
+      const lines = [outHeaders.map(escapeCsvCell).join(',')];
+
+      appState.csv.rows.forEach((row) => {
+        const lineCells = [
+          ...row.originalArray,
+          row.cipherUsed || '',
+          row.actionUsed || '',
+          row.result || '',
+          row.status || 'Pending',
+          row.note || ''
+        ];
+        lines.push(lineCells.map(escapeCsvCell).join(','));
+      });
+
+      const base = appState.csv.filename ? appState.csv.filename.replace(/\.[^.]+$/, '') : 'Communication_Logs';
+      triggerDownload(lines.join('\r\n'), 'text/csv', `${base}-processed.csv`);
+    }
+
+    function buildCsvTextSummary() {
+      return appState.csv.rows
+        .filter((r) => r.status === 'OK' || r.status === 'Error')
+        .map((r) => {
+          const recId = appState.csv.idCol === '__row_index__'
+            ? `Row ${r.rowIndex}`
+            : `${appState.csv.idCol}=${r.originalObj[appState.csv.idCol] || '—'}`;
+          const orig = r.originalObj[appState.csv.msgCol] || '';
+          return `[${recId}] (${r.status}: ${r.note})\nOriginal: ${orig}\nResult:   ${r.result || '—'}`;
+        })
+        .join('\n\n');
+    }
+
+    async function copyCsvResults() {
+      const txt = buildCsvTextSummary();
+      if (!txt) return;
+      const btn = byId('copy-csv-results-btn');
+      const ok = await copyTextToClipboard(txt);
+      if (btn && ok) {
+        const orig = btn.innerHTML;
+        btn.textContent = `Copied!`;
+        setTimeout(() => { btn.innerHTML = orig; refreshIcons(); }, 1500);
+      }
+    }
+
+    function downloadCsvSummaryTxt() {
+      const txt = buildCsvTextSummary();
+      if (!txt) return;
+      const base = appState.csv.filename ? appState.csv.filename.replace(/\.[^.]+$/, '') : 'Communication_Logs';
+      triggerDownload(txt, 'text/plain', `${base}-results.txt`);
+    }
+
+    function clearCsvWorkspace(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.classList.add('btn-danger-armed');
+        btn.textContent = `Click again to clear`;
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('btn-danger-armed');
+            btn.innerHTML = `<i data-lucide="trash-2" width="16" height="16" aria-hidden="true"></i> Clear CSV`;
+            refreshIcons();
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.classList.remove('btn-danger-armed');
+        btn.innerHTML = `<i data-lucide="trash-2" width="16" height="16" aria-hidden="true"></i> Clear CSV`;
+        refreshIcons();
+      }
+      appState.csv = {
+        filename: '',
+        headers: [],
+        rows: [],
+        msgCol: '',
+        idCol: '',
+        inspectedRowIndex: -1,
+        chartScope: 'corpus'
+      };
+      const fileInp = byId('csv-file-input');
+      if (fileInp) fileInp.value = '';
+      const errBanner = byId('csv-error-banner');
+      if (errBanner) errBanner.classList.add('is-hidden');
+      renderCsvWorkspace();
+      updateFrequencyChart();
+    }
+
+    /* ============================================================
+       A–Z Frequency Distribution & Chart.js Visualisation (T6)
+       ============================================================ */
+    function computeAzDistribution(text) {
+      const counts = new Array(26).fill(0);
+      let total = 0;
+      const str = text || '';
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        if (c >= 65 && c <= 90) {
+          counts[c - 65]++;
+          total++;
+        } else if (c >= 97 && c <= 122) {
+          counts[c - 97]++;
+          total++;
+        }
+      }
+      const pcts = counts.map((n) => (total > 0 ? (n / total) * 100 : 0));
+      let ioc = 0;
+      if (total > 1) {
+        let sumProd = 0;
+        for (let k = 0; k < 26; k++) sumProd += counts[k] * (counts[k] - 1);
+        ioc = sumProd / (total * (total - 1));
+      }
+      let peakIdx = 0;
+      for (let k = 1; k < 26; k++) {
+        if (pcts[k] > pcts[peakIdx]) peakIdx = k;
+      }
+      return {
+        counts,
+        pcts,
+        total,
+        ioc,
+        peakLetter: total > 0 ? ALPHABET[peakIdx] : '—',
+        peakPct: total > 0 ? pcts[peakIdx] : 0
+      };
+    }
+
+    function getChartCorpusTexts() {
+      if (appState.workspaceMode === 'csv' && appState.csv.rows.length > 0) {
+        const scopeSel = byId('freq-csv-scope');
+        const scope = scopeSel ? scopeSel.value : 'corpus';
+        if (scope === 'inspected') {
+          const target = appState.csv.rows.find((r) => r.rowIndex === appState.csv.inspectedRowIndex)
+            || appState.csv.rows.find((r) => r.status === 'OK')
+            || appState.csv.rows[0];
+          if (!target) return { before: '', after: '', label: 'CSV Row', cipher: appState.cipher };
+          const orig = target.freqBefore !== undefined ? target.freqBefore : String(target.originalObj[appState.csv.msgCol] || '');
+          const after = target.status === 'OK' ? (target.freqAfter !== undefined ? target.freqAfter : target.result) : '';
+          return {
+            before: orig,
+            after,
+            label: `CSV Row #${target.rowIndex}`,
+            cipher: target.cipherUsed || appState.cipher
+          };
+        }
+        const okRows = appState.csv.rows.filter((r) => r.status === 'OK');
+        if (okRows.length > 0) {
+          return {
+            before: okRows.map((r) => r.freqBefore !== undefined ? r.freqBefore : String(r.originalObj[appState.csv.msgCol] || '')).join(' '),
+            after: okRows.map((r) => r.freqAfter !== undefined ? r.freqAfter : r.result).join(' '),
+            label: `${okRows.length} Processed CSV Rows`,
+            cipher: okRows[0].cipherUsed || appState.cipher
+          };
+        }
+        const selRows = appState.csv.rows.filter((r) => r.selected);
+        return {
+          before: selRows.map((r) => String(r.originalObj[appState.csv.msgCol] || '')).join(' '),
+          after: '',
+          label: `${selRows.length} Selected CSV Rows (Unprocessed)`,
+          cipher: appState.cipher
+        };
+      }
+
+      const d = appState.directLastValidForChart;
+      return {
+        before: d.before || appState.directInput || '',
+        after: d.after || '',
+        label: appState.directFilename ? appState.directFilename : `Direct Text`,
+        cipher: d.cipher || appState.cipher
+      };
+    }
+
+    function updateFrequencyChart() {
+      const refToggle = byId('english-ref-toggle');
+      if (refToggle) appState.showEnglishRef = refToggle.checked;
+
+      const refLegend = byId('legend-ref-item');
+      if (refLegend) refLegend.classList.toggle('is-hidden', !appState.showEnglishRef);
+
+      const { before, after, label, cipher } = getChartCorpusTexts();
+      const beforeDist = computeAzDistribution(before);
+      const afterDist = computeAzDistribution(after);
+
+      const cipherName = cipher === 'vigenere' ? 'Vigenère' : (cipher === 'aes' ? 'AES-256-GCM' : 'Caesar');
+      const legendAfter = byId('legend-after-cipher');
+      const subtitleEl = byId('freq-subtitle');
+      const letterCountEl = byId('freq-letter-count');
+      const sourceBadgeEl = byId('freq-source-badge');
+      const iocEl = byId('freq-ioc-val');
+      const peakEl = byId('freq-peak-val');
+
+      if (legendAfter) legendAfter.textContent = cipherName;
+      if (subtitleEl) {
+        subtitleEl.textContent = cipher === 'vigenere'
+          ? `Comparing A–Z letter percentages before and after Vigenère transformation.`
+          : `Comparing A–Z letter percentages before and after ${cipherName} transformation (switch to Vigenère to inspect polyalphabetic flattening).`;
+      }
+      if (letterCountEl) letterCountEl.textContent = `${beforeDist.total} → ${afterDist.total}`;
+      if (sourceBadgeEl) sourceBadgeEl.textContent = `Source: ${label}`;
+      if (iocEl) {
+        const bIoc = beforeDist.total > 1 ? beforeDist.ioc.toFixed(4) : '—';
+        const aIoc = afterDist.total > 1 ? afterDist.ioc.toFixed(4) : '—';
+        iocEl.textContent = `${bIoc} → ${aIoc}`;
+      }
+      if (peakEl) {
+        const bPeak = beforeDist.total > 0 ? `${beforeDist.peakLetter} (${beforeDist.peakPct.toFixed(1)}%)` : '—';
+        const aPeak = afterDist.total > 0 ? `${afterDist.peakLetter} (${afterDist.peakPct.toFixed(1)}%)` : '—';
+        peakEl.textContent = `${bPeak} → ${aPeak}`;
+      }
+
+      const canvas = byId('freq-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const colorData1 = getThemeToken('--data-1');
+      const colorData2 = getThemeToken('--data-2');
+      const colorData3 = getThemeToken('--data-3');
+      const colorGrid = getThemeToken('--outline-variant');
+      const colorText = getThemeToken('--on-surface-variant');
+      const colorSurface = getThemeToken('--surface-container-high');
+      const colorOnSurface = getThemeToken('--on-surface');
+      const monoFont = getThemeToken('--font-label');
+
+      const datasets = [
+        {
+          label: 'Before (%)',
+          data: beforeDist.pcts.map((v) => Number(v.toFixed(2))),
+          counts: beforeDist.counts,
+          backgroundColor: colorData1,
+          borderRadius: 3,
+          barPercentage: 0.85,
+          categoryPercentage: 0.78
+        },
+        {
+          label: `After · ${cipherName} (%)`,
+          data: afterDist.pcts.map((v) => Number(v.toFixed(2))),
+          counts: afterDist.counts,
+          backgroundColor: colorData2,
+          borderRadius: 3,
+          barPercentage: 0.85,
+          categoryPercentage: 0.78
+        }
+      ];
+
+      if (appState.showEnglishRef) {
+        datasets.push({
+          type: 'line',
+          label: 'English Baseline (%)',
+          data: ENGLISH_FREQ,
+          borderColor: colorData3,
+          backgroundColor: colorData3,
+          borderWidth: 2,
+          borderDash: [4, 4],
+          pointRadius: 2.5,
+          tension: 0.2
+        });
+      }
+
+      if (freqChartInstance) {
+        freqChartInstance.data.datasets = datasets;
+        freqChartInstance.update();
+        return;
+      }
+
+      freqChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: ALPHABET.split(''),
+          datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: colorSurface,
+              titleColor: colorOnSurface,
+              bodyColor: colorOnSurface,
+              borderColor: colorGrid,
+              borderWidth: 1,
+              titleFont: { family: monoFont, size: 12 },
+              bodyFont: { family: monoFont, size: 12 },
+              callbacks: {
+                label: function (ctx) {
+                  const val = ctx.parsed.y.toFixed(2);
+                  const ds = ctx.dataset;
+                  if (ds.counts && typeof ds.counts[ctx.dataIndex] === 'number') {
+                    return `${ds.label}: ${val}% (${ds.counts[ctx.dataIndex]})`;
+                  }
+                  return `${ds.label}: ${val}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: colorText,
+                font: { family: monoFont, size: 11 }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: 16,
+              grid: { color: colorGrid },
+              ticks: {
+                color: colorText,
+                font: { family: monoFont, size: 11 },
+                callback: function (v) { return `${v}%`; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /* ============================================================
+       Utilities: Clipboard, Downloads, Escaping, Drag & Drop
+       ============================================================ */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function truncateText(str, maxLen) {
+      if (str.length <= maxLen) return str;
+      return `${str.slice(0, maxLen)}…`;
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_e) { /* fallback below */ }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function triggerDownload(content, contentType, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType,
+          encoding: 'UTF-8',
+          filename
+        });
+        return;
+      }
+      const blob = new Blob([content], { type: `${contentType};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function setupDragAndDrop() {
+      const dz = byId('csv-dropzone');
+      if (!dz) return;
+      dz.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dz.classList.add('is-dragover');
+      });
+      dz.addEventListener('dragleave', function () {
+        dz.classList.remove('is-dragover');
+      });
+      dz.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dz.classList.remove('is-dragover');
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleFileSelect(e.dataTransfer.files);
+        }
+      });
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* ============================================================
+       Bootstrap
+       ============================================================ */
+    async function initApp() {
+      refreshIcons();
+      setupDragAndDrop();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          applyRestoredState(saved);
+        } catch (_err) {
+          // Proceed with clean defaults
+        }
+      }
+
+      syncDomFromState();
+      updateFrequencyChart();
+
+      if (appState.directInput && appState.workspaceMode === 'direct') {
+        await executeDirectTransform();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
