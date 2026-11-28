@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio of W. Devon Nishitha, an Integrated Business Management student at Dong-A University with a background in 3D animation.">
+  <title>W. Devon Nishitha | Student Portfolio</title>
+
+  <!-- Existing display and body typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Original DBZ-inspired portfolio palette */
+      --ki-gold: #ffb703;
+      --ki-orange: #fb8500;
+      --ki-flame: #ff5400;
+      --ki-cyan: #00f0ff;
+      --ki-aura: rgba(255, 183, 3, 0.25);
+      --bg-dark: #070a14;
+      --bg-canvas: #0c1122;
+      --surface: #12182e;
+      --surface-elevated: #18203c;
+      --surface-card: rgba(18, 24, 46, 0.88);
+      --border-ki: rgba(255, 183, 3, 0.35);
+      --border-cyan: rgba(0, 240, 255, 0.3);
+      --border-dim: rgba(255, 255, 255, 0.08);
+      --text-bright: #ffffff;
+      --text-main: #d5dcf0;
+      --text-muted: #8b99bd;
+      --font-display: 'Bebas Neue', 'Rajdhani', sans-serif;
+      --font-heading: 'Rajdhani', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --radius: 16px;
+      --max: 1100px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(251, 133, 0, 0.15) 0%, transparent 60%),
+        radial-gradient(circle at 10% 25%, rgba(0, 240, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 90% 75%, rgba(255, 183, 3, 0.09) 0%, transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+
+    /* Optional, low-intensity movement layer. It does not recolor existing content. */
+    .ambient-motion {
+      position: fixed;
+      inset: -12%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(ellipse at 22% 38%, rgba(0, 240, 255, 0.09), transparent 34%),
+        radial-gradient(ellipse at 78% 62%, rgba(255, 183, 3, 0.10), transparent 38%),
+        radial-gradient(ellipse at 52% 18%, rgba(251, 133, 0, 0.08), transparent 42%);
+      background-size: 145% 145%;
+      filter: blur(22px);
+      transition: opacity 500ms ease;
+    }
+    body.motion-on .ambient-motion {
+      opacity: 0.48;
+      animation: ambientDrift 26s ease-in-out infinite alternate;
+    }
+    @keyframes ambientDrift {
+      0% { transform: translate3d(-1.4%, -0.8%, 0) scale(1); background-position: 0% 30%; }
+      50% { transform: translate3d(1.2%, 0.8%, 0) scale(1.035); background-position: 65% 55%; }
+      100% { transform: translate3d(-0.4%, 1.2%, 0) scale(1.015); background-position: 100% 20%; }
+    }
+
+    .anime-speedlines {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.045;
+      background: repeating-radial-gradient(circle at 50% 30%, transparent 0, transparent 40px, #ffffff 41px, transparent 42px);
+    }
+    .anime-aura-glow {
+      position: fixed;
+      bottom: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(255, 183, 3, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(60px);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container {
+      width: min(100% - 40px, var(--max));
+      margin: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 10, 20, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 2px solid var(--border-ki);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 1px 12px rgba(255, 183, 3, 0.15);
+    }
+    .nav-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      letter-spacing: 2px;
+      color: var(--ki-gold);
+      text-shadow: 0 0 10px rgba(255, 183, 3, 0.5);
+      white-space: nowrap;
+    }
+    .logo span { color: var(--ki-cyan); }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .nav-links a { color: var(--text-main); transition: color 0.2s ease, text-shadow 0.2s ease; padding: 4px 0; }
+    .nav-links a:hover { color: var(--ki-gold); text-shadow: 0 0 8px rgba(255, 183, 3, 0.6); }
+
+    .hero { padding: 96px 0 76px; position: relative; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 52px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 4px;
+      background: rgba(255, 183, 3, 0.12);
+      color: var(--ki-gold);
+      border: 1px solid var(--ki-gold);
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      box-shadow: 0 0 10px rgba(255, 183, 3, 0.2);
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.8rem, 6.5vw, 4.8rem);
+      line-height: 1.02;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-bright);
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+    }
+    h1 .highlight {
+      color: var(--ki-gold);
+      background: linear-gradient(135deg, #ffdd00 20%, #ff5400 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 183, 3, 0.45));
+    }
+    .hero p { margin-top: 22px; max-width: 620px; color: var(--text-main); font-size: 1.12rem; line-height: 1.7; }
+    .hero-buttons { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 6px;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      position: relative;
+      text-align: center;
+    }
+    .button-primary {
+      background: linear-gradient(135deg, var(--ki-orange) 0%, var(--ki-flame) 100%);
+      color: #ffffff;
+      border: 1px solid var(--ki-gold);
+      box-shadow: 0 4px 18px rgba(251, 133, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .button-primary:hover {
+      background: linear-gradient(135deg, #ff9e00 0%, #ff3c00 100%);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 6px 24px rgba(255, 84, 0, 0.65), 0 0 12px var(--ki-gold);
+    }
+    .button-secondary {
+      background: var(--surface-elevated);
+      color: var(--text-bright);
+      border: 1px solid var(--border-cyan);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+    .button-secondary:hover {
+      border-color: var(--ki-cyan);
+      color: var(--ki-cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0, 240, 255, 0.3);
+    }
+
+    .profile-card, .about-card, .education-card, .skill-card, .contact-card {
+      background: var(--surface-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-dim);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .profile-card {
+      border-radius: var(--radius);
+      padding: 28px;
+      border: 1px solid var(--border-ki);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 183, 3, 0.1);
+    }
+    .profile-photo {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      object-fit: cover;
+      background: linear-gradient(145deg, #182244, #0d1224);
+      display: block;
+      border: 2px solid rgba(255, 183, 3, 0.4);
+    }
+    .photo-placeholder { display: grid; place-items: center; text-align: center; color: var(--text-muted); padding: 24px; font-weight: 700; }
+    .profile-details { margin-top: 22px; display: grid; gap: 12px; }
+    .profile-details div { display: flex; justify-content: space-between; gap: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .profile-details div:last-child { border-bottom: 0; padding-bottom: 0; }
+    .profile-details span:first-child { color: var(--text-muted); font-weight: 500; }
+    .profile-details span:last-child { text-align: right; font-weight: 700; color: var(--ki-gold); }
+
+    section { padding: 78px 0; }
+    .section-heading { margin-bottom: 30px; }
+    .section-label {
+      color: var(--ki-cyan);
+      font-family: var(--font-heading);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::before { content: ""; width: 18px; height: 3px; background: var(--ki-cyan); box-shadow: 0 0 8px var(--ki-cyan); }
+    h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.2rem, 4.2vw, 3.2rem);
+      line-height: 1.05;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-bright);
+    }
+    .about-card { padding: 34px; max-width: 900px; border-radius: var(--radius); border-left: 4px solid var(--ki-gold); }
+    .about-card p { color: var(--text-main); font-size: 1.06rem; line-height: 1.75; }
+
+    .education-card {
+      padding: 32px;
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 24px;
+      align-items: center;
+      border-left: 4px solid var(--ki-cyan);
+    }
+    .education-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--ki-cyan);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+    }
+    .education-card h3 { font-family: var(--font-heading); font-size: 1.55rem; font-weight: 800; color: var(--text-bright); margin-bottom: 4px; }
+    .education-card p { color: var(--text-muted); font-size: 0.98rem; }
+
+    .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .skill-card { padding: 26px; border-radius: var(--radius); border-top: 3px solid var(--ki-gold); }
+    .skill-card:hover { border-color: var(--ki-cyan); box-shadow: 0 10px 30px rgba(0, 240, 255, 0.15); transform: translateY(-3px); }
+    .skill-card h3 { font-family: var(--font-heading); font-size: 1.45rem; font-weight: 800; color: var(--text-bright); margin-bottom: 10px; }
+    .skill-card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 18px; }
+    .skill-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(255, 183, 3, 0.12);
+      color: var(--ki-gold);
+      border: 1px solid rgba(255, 183, 3, 0.3);
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Featured project and expandable assignment tabs */
+    .project-hero-badge {
+      background: rgba(255, 84, 0, 0.15);
+      color: var(--ki-orange);
+      border: 1px solid var(--ki-orange);
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    .project-intro {
+      margin: 12px 0 22px;
+      color: var(--text-main);
+    }
+    .assignment-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .assignment-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--border-ki);
+      border-radius: 10px;
+      background: rgba(10, 14, 28, 0.85);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .assignment-card[open] {
+      transform: scale(1.012);
+      border-color: var(--ki-gold);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), 0 0 16px rgba(255, 183, 3, 0.10);
+    }
+    .assignment-card.assignment-three { border-color: var(--border-cyan); }
+    .assignment-card.assignment-three[open] { border-color: var(--ki-cyan); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), 0 0 16px rgba(0, 240, 255, 0.10); }
+    .assignment-tab {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      list-style: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(255, 183, 3, 0.10), rgba(18, 24, 46, 0.92));
+      user-select: none;
+    }
+    .assignment-three .assignment-tab { background: linear-gradient(135deg, rgba(0, 240, 255, 0.09), rgba(18, 24, 46, 0.92)); }
+    .assignment-tab::-webkit-details-marker { display: none; }
+    .assignment-tab:focus-visible { outline: 2px solid var(--ki-cyan); outline-offset: -4px; }
+    .assignment-tab-main { display: grid; gap: 4px; min-width: 0; }
+    .assignment-kicker {
+      color: var(--ki-cyan);
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    .assignment-one .assignment-kicker { color: var(--ki-gold); }
+    .assignment-title {
+      color: var(--text-bright);
+      font-family: var(--font-heading);
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .assignment-tab-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .assignment-status {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(135, 214, 155, 0.52);
+      border-radius: 4px;
+      padding: 4px 8px;
+      background: rgba(135, 214, 155, 0.10);
+      color: #9ce7ad;
+      font-family: var(--font-heading);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .assignment-chevron { color: var(--ki-gold); font-size: 1.2rem; transition: transform 0.25s ease; }
+    .assignment-three .assignment-chevron { color: var(--ki-cyan); }
+    .assignment-card[open] .assignment-chevron { transform: rotate(180deg); }
+    .assignment-content { padding: 0 20px 22px; border-top: 1px solid var(--border-dim); }
+    .assignment-content p { color: var(--text-muted); font-size: 0.94rem; line-height: 1.7; margin: 15px 0 18px; }
+    .assignment-content strong { color: var(--text-main); }
+    .assignment-content .button { margin: 0; }
+    .assignment-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .drive-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-dim);
+    }
+    .drive-note { color: var(--text-muted); font-size: 0.9rem; }
+
+    .contact-card {
+      padding: 40px;
+      border-radius: var(--radius);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      border: 1px solid var(--border-ki);
+      background: linear-gradient(135deg, rgba(18, 24, 46, 0.95) 0%, rgba(26, 17, 38, 0.95) 100%);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 183, 3, 0.1);
+    }
+    footer {
+      padding: 30px 0 26px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-dim);
+      background: #05070f;
+      position: relative;
+      z-index: 2;
+    }
+    .motion-control { margin-top: 14px; }
+    .motion-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 26px;
+      padding: 4px 9px;
+      border: 1px solid rgba(139, 153, 189, 0.35);
+      border-radius: 4px;
+      background: rgba(18, 24, 46, 0.72);
+      color: var(--text-muted);
+      font-family: var(--font-heading);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .motion-toggle:hover { border-color: var(--ki-cyan); color: var(--ki-cyan); }
+    .motion-toggle[aria-pressed="true"] { border-color: rgba(255, 183, 3, 0.48); color: var(--ki-gold); }
+    .motion-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor; }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+      .skills-grid { grid-template-columns: 1fr; }
+      .education-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .assignment-grid { grid-template-columns: 1fr; }
+      .assignment-card[open] { transform: none; }
+    }
+    @media (max-width: 680px) {
+      .nav-inner { min-height: 66px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 4px; padding: 9px 0; }
+      .logo { font-size: 1.55rem; }
+      .nav-links { width: 100%; flex-wrap: wrap; gap: 4px 15px; font-size: 0.88rem; }
+      .hero { padding: 66px 0 50px; }
+      section { padding: 58px 0; }
+      .profile-details div { align-items: flex-start; }
+      .profile-details span:last-child { max-width: 60%; }
+      .assignment-tab { padding: 16px; }
+      .assignment-tab-side { gap: 7px; }
+      .assignment-status { font-size: 0.66rem; padding: 3px 6px; }
+      .assignment-title { font-size: 1.13rem; }
+      .contact-card { padding: 28px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .ambient-motion { animation: none !important; }
+      .assignment-card, .assignment-chevron, .motion-toggle { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient background layers -->
+  <div class="ambient-motion" aria-hidden="true"></div>
+  <div class="anime-speedlines" aria-hidden="true"></div>
+  <div class="anime-aura-glow" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <nav aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a class="logo" href="#home">WDN<span>.</span></a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">⚡ Student Portfolio // Data &amp; Design</span>
+          <h1>W. Devon <span class="highlight">Nishitha</span></h1>
+          <p>
+            Integrated Business Management student at Dong-A University with an educational background in 3D animation, combining analytical problem-solving with high-impact digital creativity.
+          </p>
+          <div class="hero-buttons">
+            <a class="button button-primary" href="#projects">Explore My Projects</a>
+            <a class="button button-secondary" href="mailto:wdevonnishitha25@gmail.com">Contact Me</a>
+          </div>
+        </div>
+
+        <aside class="profile-card">
+          <div class="profile-photo photo-placeholder">
+            <div>
+              <div style="font-size: 2.5rem; margin-bottom: 8px;">📷</div>
+              <div>Profile Photo</div>
+              <small style="color: var(--ki-gold);">Upload <strong>profile.jpg</strong></small>
+            </div>
+          </div>
+          <div class="profile-details">
+            <div><span>Course</span><span>Integrated Business Management</span></div>
+            <div><span>University</span><span>Dong-A University</span></div>
+            <div><span>Age</span><span>21</span></div>
+            <div><span>Nationality</span><span>Sri Lankan</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- About Me -->
+    <section id="about">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-label">About me</div>
+          <h2>Bridging Business Strategy with Creative Vision</h2>
+        </div>
+        <div class="about-card">
+          <p>
+            I am currently a Business Management student at Dong-A University, studying Integrated Business Management (IBM). Before focusing on business studies, I pursued 3D animation during the early stages of my education. This diverse background allows me to merge quantitative data analysis with visual communication, digital design, and creative problem-solving.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section id="education">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-label">Education</div>
+          <h2>Academic Journey</h2>
+        </div>
+        <div class="education-card">
+          <div class="education-icon">🎓</div>
+          <div>
+            <h3>Dong-A University</h3>
+            <p><strong style="color: var(--text-bright);">Integrated Business Management (IBM)</strong></p>
+            <p>Current undergraduate student focusing on enterprise data systems and business analytics.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-label">Core Capabilities</div>
+          <h2>Creative &amp; Analytical Strengths</h2>
+        </div>
+        <div class="skills-grid">
+          <div class="skill-card">
+            <h3>3D Animation</h3>
+            <p>Practical experience and foundations in 3D modeling, lighting, and spatial visualization supporting creative and visual problem-solving.</p>
+            <span class="skill-tag">Visual Design</span>
+          </div>
+          <div class="skill-card">
+            <h3>Creative Strategy</h3>
+            <p>A fresh, imaginative perspective developed through animation-focused learning, applied to real-world business challenges.</p>
+            <span class="skill-tag">Creative Thinking</span>
+          </div>
+          <div class="skill-card">
+            <h3>Business Analytics</h3>
+            <p>Developing actionable business knowledge, financial auditing, and data detective frameworks through IBM coursework.</p>
+            <span class="skill-tag">IBM Student</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Projects -->
+    <section id="projects">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-label">Portfolio Work</div>
+          <h2>Featured Projects</h2>
+        </div>
+
+        <div class="about-card" id="data-detectives" style="margin-bottom: 28px; border-left: 5px solid var(--ki-gold); background: rgba(18, 24, 46, 0.95); max-width: none;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+            <h3 style="color: var(--ki-gold); font-family: var(--font-heading); font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px;">
+              🚀 Terra Galactic Federation // Data Detectives Project
+            </h3>
+            <span class="project-hero-badge">2 Assignments Completed</span>
+          </div>
+          <p class="project-intro">
+            Investigative financial audit and anomaly analysis as a Junior Data Analyst stationed aboard the <em>Far Too Curious</em> in the Alpha Centauri system.
+          </p>
+
+          <div class="assignment-grid">
+            <!-- Assignment 1: expandable project tab -->
+            <details class="assignment-card assignment-one">
+              <summary class="assignment-tab">
+                <span class="assignment-tab-main">
+                  <span class="assignment-kicker">Terra Galactic Federation · Assignment 01</span>
+                  <span class="assignment-title">Annual Resource Allocation Review</span>
+                </span>
+                <span class="assignment-tab-side">
+                  <span class="assignment-status">✓ Complete</span>
+                  <span class="assignment-chevron" aria-hidden="true">⌄</span>
+                </span>
+              </summary>
+              <div class="assignment-content">
+                <p>
+                  Audited <strong>1,000 TGF expenditure records</strong>. Developed an interactive data analysis engine with automatic data typing, live anomaly detection and deduplication, 9 descriptive summary statistics, 1.5× IQR inclusive quartile outlier modeling, and clean CSV/change log exports.
+                </p>
+                <div class="assignment-actions">
+                  <a href="tool.html" class="button button-primary">⚡ Launch Analysis Tool (tool.html)</a>
+                </div>
+              </div>
+            </details>
+
+            <!-- Assignment 3: expandable project tab -->
+            <details class="assignment-card assignment-three">
+              <summary class="assignment-tab">
+                <span class="assignment-tab-main">
+                  <span class="assignment-kicker">Terra Galactic Federation · Assignment 03</span>
+                  <span class="assignment-title">Cipher Analysis Workbench</span>
+                </span>
+                <span class="assignment-tab-side">
+                  <span class="assignment-status">✓ Complete</span>
+                  <span class="assignment-chevron" aria-hidden="true">⌄</span>
+                </span>
+              </summary>
+              <div class="assignment-content">
+                <p>
+                  Built a browser-based workbench for encrypting, decrypting, and inspecting communication logs. It supports <strong>Vigenère (DD1), AES-256-GCM (DD2), and Caesar ciphers</strong>, with direct text/TXT transformations, batch CSV processing that preserves original records and MessageIDs, and A–Z frequency analysis with Index of Coincidence metrics and an optional standard-English reference.
+                </p>
+                <div class="assignment-actions">
+                  <a href="cipher-tool.html" class="button button-primary">🔐 Launch Cipher Analysis Workbench</a>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Drive folder remains independent from the individual assignment tabs -->
+          <div class="drive-row">
+            <p class="drive-note">Shared project documents, supporting materials, and assignment resources.</p>
+            <a href="https://drive.google.com/drive/folders/17x6K5Xo6CvYMOXai5_LSXfipbQl4zMol?usp=sharing" target="_blank" rel="noopener noreferrer" class="button button-secondary">
+              📁 Data Detectives Drive Folder
+            </a>
+          </div>
+        </div>
+
+        <!-- Week 6 Activity: Duel Fighters Card -->
+        <div class="about-card" id="week-6-activity" style="border-left: 5px solid var(--ki-cyan);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+            <h3 style="color: var(--ki-cyan); font-family: var(--font-heading); font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px;">
+              🎮 Week 6 Activity // Duel Fighters
+            </h3>
+            <span class="skill-tag" style="background: rgba(0, 240, 255, 0.1); color: var(--ki-cyan); border-color: var(--ki-cyan);">Game Design</span>
+          </div>
+          <p style="margin-bottom: 18px; color: var(--text-main);">
+            Original fighting game design featuring custom combat mechanics, character balancing, and accompanying AI prompt engineering documentation.
+          </p>
+          <ul style="list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 14px;">
+            <li>
+              <a href="https://docs.google.com/document/d/17qZ5mnMKmMz33_nDMb9hYbGFY1k9eLdiB__16nDFygc/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="button button-secondary">
+                📄 View Game Document (Tabs 1, 2 &amp; 3)
+              </a>
+            </li>
+            <li>
+              <a href="duel_fighters.html" class="button button-primary">🕹️ Play Duel Fighters</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-card">
+          <div>
+            <div class="section-label">Contact</div>
+            <h2>Let's Connect</h2>
+            <p style="color: var(--text-muted); margin-top: 6px;">
+              Open for collaboration, academic research, and data analytics inquiries.
+            </p>
+          </div>
+          <a class="button button-primary" href="mailto:wdevonnishitha25@gmail.com">✉️ wdevonnishitha25@gmail.com</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © <span id="year"></span> W. Devon Nishitha. All rights reserved.
+      <div class="motion-control">
+        <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false" aria-label="Toggle animated background">
+          <span class="motion-dot" aria-hidden="true"></span>
+          <span id="motion-label">Background Motion: OFF</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Respect the visitor's saved choice; otherwise default to OFF for reduced-motion users.
+    const motionButton = document.getElementById('motion-toggle');
+    const motionLabel = document.getElementById('motion-label');
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let savedMotion = null;
+    try {
+      savedMotion = localStorage.getItem('portfolioBackgroundMotion');
+    } catch (_error) {
+      // Storage may be unavailable; the toggle still works for the current page view.
+    }
+
+    function setBackgroundMotion(enabled, saveChoice = true) {
+      document.body.classList.toggle('motion-on', enabled);
+      motionButton.setAttribute('aria-pressed', String(enabled));
+      motionLabel.textContent = `Background Motion: ${enabled ? 'ON' : 'OFF'}`;
+      motionButton.setAttribute('aria-label', `Turn background motion ${enabled ? 'off' : 'on'}`);
+      if (saveChoice) {
+        try {
+          localStorage.setItem('portfolioBackgroundMotion', enabled ? 'on' : 'off');
+        } catch (_error) {
+          // Ignore storage errors; the selected state remains active until navigation.
+        }
+      }
+    }
+
+    const initialMotion = savedMotion === 'on' || (savedMotion !== 'off' && !prefersReducedMotion);
+    setBackgroundMotion(initialMotion, false);
+
+    motionButton.addEventListener('click', () => {
+      const currentlyEnabled = document.body.classList.contains('motion-on');
+      setBackgroundMotion(!currentlyEnabled);
+    });
+  </script>
+</body>
+</html>
